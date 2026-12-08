@@ -1,14 +1,14 @@
-import InputLabel from '@/Components/InputLabel';
-import { router } from '@inertiajs/react';
+import { router } from "@inertiajs/react";
 
 export default function DashboardFilters({
     academicYears,
     semesters,
     filters,
+    compact = false,
 }) {
     const handleAcademicYearChange = (event) => {
         router.get(
-            route('admin.dashboard'),
+            route("admin.dashboard"),
             {
                 academic_year_id: event.target.value || undefined,
                 semester_id: undefined,
@@ -19,7 +19,7 @@ export default function DashboardFilters({
 
     const handleSemesterChange = (event) => {
         router.get(
-            route('admin.dashboard'),
+            route("admin.dashboard"),
             {
                 academic_year_id: filters.academic_year_id || undefined,
                 semester_id: event.target.value || undefined,
@@ -28,48 +28,93 @@ export default function DashboardFilters({
         );
     };
 
-    return (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            <h3 className="text-base font-semibold text-slate-800">
-                Filter Akademik
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-                Statistik evaluasi berdasarkan tahun akademik dan semester.
-            </p>
+    const selectClass =
+        "h-9 rounded-lg border border-zinc-200 bg-white px-3 pe-8 text-[13px] font-medium text-zinc-900 focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700/15 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-100 dark:focus:border-green-500";
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    if (compact) {
+        return (
+            <div className="flex flex-wrap items-center gap-2">
+                <select
+                    id="academic_year_id"
+                    aria-label="Filter Tahun Akademik"
+                    value={filters.academic_year_id ?? ""}
+                    onChange={handleAcademicYearChange}
+                    className={selectClass}
+                >
+                    <option value="">Semua Tahun Akademik</option>
+                    {academicYears.map((year) => (
+                        <option key={year.id} value={year.id}>
+                            {year.nama}
+                            {year.is_active ? " (Aktif)" : ""}
+                        </option>
+                    ))}
+                </select>
+
+                <select
+                    id="semester_id"
+                    aria-label="Filter Semester"
+                    value={filters.semester_id ?? ""}
+                    onChange={handleSemesterChange}
+                    disabled={!filters.academic_year_id}
+                    className={selectClass}
+                >
+                    <option value="">Semua Semester</option>
+                    {semesters.map((semester) => (
+                        <option key={semester.id} value={semester.id}>
+                            {semester.nama}
+                            {semester.is_active ? " (Aktif)" : ""}
+                        </option>
+                    ))}
+                </select>
+            </div>
+        );
+    }
+
+    return (
+        <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#121215] sm:p-5">
+            <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <InputLabel htmlFor="academic_year_id" value="Tahun Akademik" />
+                    <label
+                        htmlFor="academic_year_id"
+                        className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                    >
+                        Tahun Akademik
+                    </label>
                     <select
                         id="academic_year_id"
-                        value={filters.academic_year_id ?? ''}
+                        value={filters.academic_year_id ?? ""}
                         onChange={handleAcademicYearChange}
-                        className="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                        className={`mt-1.5 block w-full ${selectClass}`}
                     >
                         <option value="">Semua Tahun Akademik</option>
                         {academicYears.map((year) => (
                             <option key={year.id} value={year.id}>
                                 {year.nama}
-                                {year.is_active ? ' (Aktif)' : ''}
+                                {year.is_active ? " (Aktif)" : ""}
                             </option>
                         ))}
                     </select>
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="semester_id" value="Semester" />
+                    <label
+                        htmlFor="semester_id"
+                        className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                    >
+                        Semester
+                    </label>
                     <select
                         id="semester_id"
-                        value={filters.semester_id ?? ''}
+                        value={filters.semester_id ?? ""}
                         onChange={handleSemesterChange}
                         disabled={!filters.academic_year_id}
-                        className="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+                        className={`mt-1.5 block w-full ${selectClass}`}
                     >
                         <option value="">Semua Semester</option>
                         {semesters.map((semester) => (
                             <option key={semester.id} value={semester.id}>
                                 {semester.nama}
-                                {semester.is_active ? ' (Aktif)' : ''}
+                                {semester.is_active ? " (Aktif)" : ""}
                             </option>
                         ))}
                     </select>

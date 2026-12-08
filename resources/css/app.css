@@ -170,3 +170,322 @@ html.dark body::-webkit-scrollbar-thumb {
     background: #3f3f46;
     border-radius: 999px;
 }
+
+/* ============================================================================
+   UNIFIED 60-30-10 LIGHT & DARK HARMONIZATION FOR ADMIN / TEACHER SHELL
+   Applies seamlessly to all inner CRUD, Monitoring, Analytics, Reports & Modals
+   while preserving explicit v2 dark:* components and clean print output.
+   ============================================================================ */
+.makn-admin-shell h1,
+.makn-admin-shell h2,
+.makn-admin-shell h3 {
+    font-family: var(--font-display);
+}
+
+@media not print {
+    /* Light Mode: Neutralize blue-tinted slate -> crisp zinc & harmonize emerald -> #15803D */
+    .makn-admin-shell .bg-slate-50:not([class*="dark:bg-"]) {
+        background-color: #f7f7f7;
+    }
+    .makn-admin-shell .bg-slate-100:not([class*="dark:bg-"]) {
+        background-color: #f2f2f3;
+    }
+    .makn-admin-shell .border-slate-100:not([class*="dark:border-"]) {
+        border-color: #f0f0f2;
+    }
+    .makn-admin-shell .border-slate-200:not([class*="dark:border-"]) {
+        border-color: #e4e4e7;
+    }
+    .makn-admin-shell .border-slate-300:not([class*="dark:border-"]) {
+        border-color: #d4d4d8;
+    }
+    .makn-admin-shell .ring-slate-200:not([class*="dark:ring-"]) {
+        --tw-ring-color: #e4e4e7;
+    }
+    .makn-admin-shell .divide-slate-100 > :not(:first-child),
+    .makn-admin-shell .divide-slate-200 > :not(:first-child) {
+        border-color: #e4e4e7;
+    }
+    .makn-admin-shell .text-slate-900:not([class*="dark:text-"]),
+    .makn-admin-shell .text-slate-800:not([class*="dark:text-"]) {
+        color: #09090b;
+    }
+    .makn-admin-shell .text-slate-700:not([class*="dark:text-"]),
+    .makn-admin-shell .text-slate-600:not([class*="dark:text-"]) {
+        color: #3f3f46;
+    }
+    .makn-admin-shell .text-slate-500:not([class*="dark:text-"]),
+    .makn-admin-shell .text-slate-400:not([class*="dark:text-"]) {
+        color: #71717a;
+    }
+    .makn-admin-shell .bg-emerald-600 {
+        background-color: #15803d;
+    }
+    .makn-admin-shell .bg-emerald-600:hover,
+    .makn-admin-shell .hover\:bg-emerald-700:hover {
+        background-color: #166534;
+    }
+    .makn-admin-shell .bg-emerald-500 {
+        background-color: #16a34a;
+    }
+    .makn-admin-shell .bg-emerald-50,
+    .makn-admin-shell .bg-emerald-100 {
+        background-color: rgba(21, 128, 61, 0.09);
+    }
+    .makn-admin-shell .border-emerald-100,
+    .makn-admin-shell .border-emerald-200 {
+        border-color: rgba(21, 128, 61, 0.24);
+    }
+    .makn-admin-shell .text-emerald-600,
+    .makn-admin-shell .text-emerald-700,
+    .makn-admin-shell .text-emerald-800 {
+        color: #15803d;
+    }
+
+    /* Light Mode: Calm stray blue/purple/indigo fills into strict 60-30-10 neutral */
+    .makn-admin-shell .bg-blue-50,
+    .makn-admin-shell .bg-blue-100,
+    .makn-admin-shell .bg-purple-50,
+    .makn-admin-shell .bg-purple-100,
+    .makn-admin-shell .bg-violet-50,
+    .makn-admin-shell .bg-violet-100,
+    .makn-admin-shell .bg-indigo-50 {
+        background-color: #f2f2f3;
+    }
+    .makn-admin-shell .hover\:bg-blue-100:hover {
+        background-color: #e4e4e7;
+    }
+    .makn-admin-shell .border-blue-200 {
+        border-color: #d4d4d8;
+    }
+    .makn-admin-shell .text-blue-600,
+    .makn-admin-shell .text-blue-700,
+    .makn-admin-shell .text-blue-800,
+    .makn-admin-shell .text-purple-600,
+    .makn-admin-shell .text-violet-600,
+    .makn-admin-shell .text-violet-700,
+    .makn-admin-shell .text-indigo-600 {
+        color: #18181b;
+    }
+    .makn-admin-shell .bg-slate-900:not(aside) {
+        background-color: #111113;
+    }
+    .makn-admin-shell .bg-slate-900:not(aside):hover,
+    .makn-admin-shell .hover\:bg-slate-800:hover {
+        background-color: #27272a;
+    }
+
+    /* Native controls inside inner Admin pages (Light Mode) */
+    .makn-admin-shell input:not([type="checkbox"]):not([type="radio"]):focus,
+    .makn-admin-shell select:focus,
+    .makn-admin-shell textarea:focus {
+        border-color: #15803d;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    /* Dark Mode: 60% Pure Carbon (#0A0A0B / #121215) · 30% Crisp White (#FAFAFA) · 10% Green (#16A34A) */
+    html.dark .makn-admin-shell {
+        color-scheme: dark;
+    }
+
+    html.dark .makn-admin-shell .bg-white:not([class*="dark:bg-"]) {
+        background-color: #121215;
+    }
+    html.dark .makn-admin-shell .bg-slate-50:not([class*="dark:bg-"]),
+    html.dark .makn-admin-shell .bg-gray-50:not([class*="dark:bg-"]),
+    html.dark .makn-admin-shell .bg-slate-50\/60:not([class*="dark:bg-"]),
+    html.dark .makn-admin-shell .bg-slate-50\/50:not([class*="dark:bg-"]) {
+        background-color: #18181c;
+    }
+    html.dark .makn-admin-shell .bg-slate-100:not([class*="dark:bg-"]),
+    html.dark .makn-admin-shell .bg-gray-100:not([class*="dark:bg-"]) {
+        background-color: #1f1f25;
+    }
+    html.dark .makn-admin-shell .bg-slate-200:not([class*="dark:bg-"]) {
+        background-color: #27272e;
+    }
+    html.dark .makn-admin-shell .bg-slate-900:not(aside) {
+        background-color: #fafafa;
+        color: #09090b;
+    }
+    html.dark .makn-admin-shell .bg-slate-900:not(aside):hover,
+    html.dark .makn-admin-shell .hover\:bg-slate-800:hover {
+        background-color: #e4e4e7;
+        color: #09090b;
+    }
+    html.dark .makn-admin-shell .hover\:bg-slate-50:hover,
+    html.dark .makn-admin-shell .hover\:bg-gray-50:hover,
+    html.dark .makn-admin-shell .hover\:bg-slate-100:hover {
+        background-color: #1a1a20;
+    }
+
+    /* Dark Mode Borders, Rings & Dividers */
+    html.dark .makn-admin-shell .border-slate-100:not([class*="dark:border-"]),
+    html.dark .makn-admin-shell .border-slate-200:not([class*="dark:border-"]),
+    html.dark .makn-admin-shell .border-gray-100:not([class*="dark:border-"]),
+    html.dark .makn-admin-shell .border-gray-200:not([class*="dark:border-"]),
+    html.dark .makn-admin-shell .border-slate-100\/80,
+    html.dark .makn-admin-shell .border-slate-200\/60 {
+        border-color: #242429;
+    }
+    html.dark .makn-admin-shell .border-slate-300:not([class*="dark:border-"]),
+    html.dark .makn-admin-shell .border-gray-300:not([class*="dark:border-"]) {
+        border-color: #32323a;
+    }
+    html.dark .makn-admin-shell .ring-slate-200:not([class*="dark:ring-"]),
+    html.dark .makn-admin-shell .ring-slate-300:not([class*="dark:ring-"]),
+    html.dark .makn-admin-shell .ring-gray-200:not([class*="dark:ring-"]) {
+        --tw-ring-color: #242429;
+    }
+    html.dark .makn-admin-shell .divide-slate-100 > :not(:first-child),
+    html.dark .makn-admin-shell .divide-slate-200 > :not(:first-child),
+    html.dark .makn-admin-shell .divide-gray-100 > :not(:first-child),
+    html.dark .makn-admin-shell .divide-gray-200 > :not(:first-child) {
+        border-color: #242429;
+    }
+
+    /* Dark Mode Text Hierarchy */
+    html.dark .makn-admin-shell .text-slate-900:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-slate-800:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-gray-900:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-gray-800:not([class*="dark:text-"]) {
+        color: #fafafa;
+    }
+    html.dark .makn-admin-shell .text-slate-700:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-gray-700:not([class*="dark:text-"]) {
+        color: #e4e4e7;
+    }
+    html.dark .makn-admin-shell .text-slate-600:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-gray-600:not([class*="dark:text-"]) {
+        color: #a1a1aa;
+    }
+    html.dark .makn-admin-shell .text-slate-500:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-slate-400:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-gray-500:not([class*="dark:text-"]),
+    html.dark .makn-admin-shell .text-gray-400:not([class*="dark:text-"]) {
+        color: #8e8e98;
+    }
+
+    /* Dark Mode Accent & Semantic Badges/Pills */
+    html.dark .makn-admin-shell .bg-emerald-600 {
+        background-color: #16a34a;
+    }
+    html.dark .makn-admin-shell .bg-emerald-600:hover,
+    html.dark .makn-admin-shell .hover\:bg-emerald-700:hover {
+        background-color: #15803d;
+    }
+    html.dark .makn-admin-shell .bg-emerald-500 {
+        background-color: #22c55e;
+    }
+    html.dark .makn-admin-shell .bg-emerald-50,
+    html.dark .makn-admin-shell .bg-emerald-100 {
+        background-color: rgba(22, 163, 74, 0.14);
+    }
+    html.dark .makn-admin-shell .border-emerald-100,
+    html.dark .makn-admin-shell .border-emerald-200 {
+        border-color: rgba(34, 197, 94, 0.28);
+    }
+    html.dark .makn-admin-shell .text-emerald-600,
+    html.dark .makn-admin-shell .text-emerald-700,
+    html.dark .makn-admin-shell .text-emerald-800,
+    html.dark .makn-admin-shell .text-emerald-900 {
+        color: #4ade80;
+    }
+    html.dark .makn-admin-shell .hover\:text-emerald-900:hover,
+    html.dark .makn-admin-shell .hover\:text-emerald-800:hover {
+        color: #86efac;
+    }
+
+    html.dark .makn-admin-shell .bg-amber-50,
+    html.dark .makn-admin-shell .bg-amber-100 {
+        background-color: rgba(245, 158, 11, 0.14);
+    }
+    html.dark .makn-admin-shell .border-amber-100,
+    html.dark .makn-admin-shell .border-amber-200 {
+        border-color: rgba(251, 191, 36, 0.28);
+    }
+    html.dark .makn-admin-shell .text-amber-600,
+    html.dark .makn-admin-shell .text-amber-700,
+    html.dark .makn-admin-shell .text-amber-800,
+    html.dark .makn-admin-shell .text-amber-900 {
+        color: #fbbf24;
+    }
+
+    html.dark .makn-admin-shell .bg-rose-50,
+    html.dark .makn-admin-shell .bg-rose-100,
+    html.dark .makn-admin-shell .bg-red-50,
+    html.dark .makn-admin-shell .bg-red-100 {
+        background-color: rgba(239, 68, 68, 0.14);
+    }
+    html.dark .makn-admin-shell .hover\:bg-red-50:hover,
+    html.dark .makn-admin-shell .hover\:bg-rose-50:hover {
+        background-color: rgba(239, 68, 68, 0.2);
+    }
+    html.dark .makn-admin-shell .border-red-200,
+    html.dark .makn-admin-shell .border-rose-100,
+    html.dark .makn-admin-shell .border-rose-200 {
+        border-color: rgba(248, 113, 113, 0.28);
+    }
+    html.dark .makn-admin-shell .text-red-600,
+    html.dark .makn-admin-shell .text-red-700,
+    html.dark .makn-admin-shell .text-rose-600,
+    html.dark .makn-admin-shell .text-rose-700,
+    html.dark .makn-admin-shell .text-rose-800 {
+        color: #f87171;
+    }
+
+    html.dark .makn-admin-shell .bg-blue-50,
+    html.dark .makn-admin-shell .bg-blue-100 {
+        background-color: rgba(161, 161, 170, 0.14);
+    }
+    html.dark .makn-admin-shell .hover\:bg-blue-100:hover {
+        background-color: rgba(161, 161, 170, 0.22);
+    }
+    html.dark .makn-admin-shell .border-blue-200 {
+        border-color: #32323a;
+    }
+    html.dark .makn-admin-shell .text-blue-600,
+    html.dark .makn-admin-shell .text-blue-700,
+    html.dark .makn-admin-shell .text-blue-800,
+    html.dark .makn-admin-shell .text-blue-900 {
+        color: #e4e4e7;
+    }
+
+    html.dark .makn-admin-shell .bg-purple-50,
+    html.dark .makn-admin-shell .bg-purple-100,
+    html.dark .makn-admin-shell .bg-violet-50,
+    html.dark .makn-admin-shell .bg-violet-100,
+    html.dark .makn-admin-shell .bg-indigo-50 {
+        background-color: rgba(161, 161, 170, 0.14);
+    }
+    html.dark .makn-admin-shell .text-purple-600,
+    html.dark .makn-admin-shell .text-violet-600,
+    html.dark .makn-admin-shell .text-violet-700,
+    html.dark .makn-admin-shell .text-indigo-600 {
+        color: #d4d4d8;
+    }
+
+    /* Dark Mode Native Form Controls */
+    html.dark
+        .makn-admin-shell
+        input:not([type="checkbox"]):not([type="radio"]):not([class*="dark:bg-"]),
+    html.dark .makn-admin-shell select:not([class*="dark:bg-"]),
+    html.dark .makn-admin-shell textarea:not([class*="dark:bg-"]) {
+        background-color: #1a1a1f;
+        color: #fafafa;
+        border-color: #32323a;
+    }
+    html.dark
+        .makn-admin-shell
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+    html.dark .makn-admin-shell select:focus,
+    html.dark .makn-admin-shell textarea:focus {
+        border-color: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+    html.dark .makn-admin-shell option {
+        background-color: #121215;
+        color: #fafafa;
+    }
+}

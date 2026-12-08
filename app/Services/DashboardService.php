@@ -65,6 +65,7 @@ class DashboardService
             'semesters' => $semesters,
             'activeEvaluationPeriod' => $activeEvaluationPeriod,
             'insights' => $this->getInsights($selectedAcademicYearId, $selectedSemesterId),
+            'classProgress' => $this->getClassProgress($selectedAcademicYearId, $selectedSemesterId),
             'overview' => $this->getOverview(),
             'alerts' => array_merge(
                 $this->notificationService->getDashboardNotifications(),
@@ -268,8 +269,69 @@ class DashboardService
             'value' => $metric === 'average_score'
                 ? round((float) $stat->average_score, 2)
                 : (int) $stat->total_evaluations,
+            'average_score' => round((float) $stat->average_score, 2),
+            'total_evaluations' => (int) $stat->total_evaluations,
             'metric' => $metric,
         ];
+    }
+
+    /**
+     * Build per-class evaluation progress for the admin dashboard.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function getClassProgress(?int $academicYearId, ?int $semesterId): array
+    {
+        $classes = Kelas::query()
+            ->with('tingkatan:id,nama')
+            ->withCount('students')
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'tingkatan_id']);
+
+        if ($classes->isEmpty()) {
+            return [];
+        }
+
+        $assignmentsByKelas = ($academicYearId && $semesterId)
+            ? TeachingAssignment::query()
+                ->where('academic_year_id', $academicYearId)
+                ->where('semester_id', $semesterId)
+                ->get(['kelas_id', 'teacher_id'])
+                ->groupBy('kelas_id')
+            : collect();
+
+        $submittedByKelas = Evaluation::query()
+            ->join('students', 'evaluations.student_id', '=', 'students.id')
+            ->where('evaluations.status', Evaluation::STATUS_SUBMITTED)
+            ->when($academicYearId, fn (Builder $query) => $query->where('evaluations.academic_year_id', $academicYearId))
+            ->when($semesterId, fn (Builder $query) => $query->where('evaluations.semester_id', $semesterId))
+            ->whereNotNull('students.kelas_id')
+            ->selectRaw('students.kelas_id as kelas_id, COUNT(*) as total_submitted')
+            ->groupBy('students.kelas_id')
+            ->pluck('total_submitted', 'kelas_id');
+
+        return $classes
+            ->map(function (Kelas $kelas) use ($assignmentsByKelas, $submittedByKelas): array {
+                $uniqueTeachers = $assignmentsByKelas->get($kelas->id)?->pluck('teacher_id')->unique()->count() ?? 0;
+                $expected = $kelas->students_count * $uniqueTeachers;
+                $submitted = (int) ($submittedByKelas[$kelas->id] ?? 0);
+                $percentage = $expected > 0
+                    ? round(min(100, ($submitted / $expected) * 100), 1)
+                    : 0.0;
+
+                return [
+                    'id' => $kelas->id,
+                    'nama' => $kelas->nama,
+                    'tingkatan' => $kelas->tingkatan?->nama ?? '—',
+                    'students_count' => $kelas->students_count,
+                    'submitted' => $submitted,
+                    'expected' => $expected,
+                    'percentage' => $percentage,
+                ];
+            })
+            ->sortByDesc('percentage')
+            ->values()
+            ->all();
     }
 
     /**

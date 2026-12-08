@@ -212,7 +212,7 @@ export default function Index({ students, kelasList, filters }) {
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
                                                 {student.user?.email ? (
-                                                    <span className="text-slate-700 font-mono text-xs">
+                                                    <span className="text-slate-700 text-xs font-medium">
                                                         {student.user.email}
                                                     </span>
                                                 ) : (

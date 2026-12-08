@@ -1,16 +1,16 @@
-import { Link } from '@inertiajs/react';
+import { Link } from "@inertiajs/react";
 
 export default function SidebarNavItem({ item, isActive, onNavigate }) {
     const Icon = item.icon;
     const baseClasses =
-        'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150';
+        "motion-nav group relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium";
 
     const activeClasses =
-        'bg-emerald-600/20 text-emerald-300 ring-1 ring-inset ring-emerald-500/30';
+        "bg-[#1A1A1E] font-semibold text-white before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-green-500";
     const inactiveClasses =
-        'text-slate-300 hover:bg-slate-800 hover:text-white';
+        "text-zinc-400 hover:bg-white/5 hover:text-white";
     const disabledClasses =
-        'cursor-not-allowed text-slate-500 hover:bg-transparent hover:text-slate-500';
+        "cursor-not-allowed text-zinc-600 hover:bg-transparent hover:text-zinc-600";
 
     const className = `${baseClasses} ${
         item.route === null
@@ -23,18 +23,18 @@ export default function SidebarNavItem({ item, isActive, onNavigate }) {
     const content = (
         <>
             <Icon
-                className={`h-5 w-5 shrink-0 ${
+                className={`h-[18px] w-[18px] shrink-0 ${
                     item.route === null
-                        ? 'text-slate-600'
+                        ? "text-zinc-600"
                         : isActive
-                          ? 'text-emerald-400'
-                          : 'text-slate-400 group-hover:text-slate-200'
+                          ? "text-green-500"
+                          : "text-zinc-400 group-hover:text-zinc-200"
                 }`}
                 aria-hidden="true"
             />
             <span className="truncate">{item.label}</span>
             {item.route === null && (
-                <span className="ms-auto rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="ms-auto rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400">
                     Segera
                 </span>
             )}

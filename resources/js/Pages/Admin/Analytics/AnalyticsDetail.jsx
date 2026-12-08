@@ -1,4 +1,5 @@
 import AdminLayout from "@/Layouts/AdminLayout";
+import { useTheme } from "@/hooks/useTheme";
 import { Head, Link } from "@inertiajs/react";
 import { formatPercent, formatScore } from "@/utils/formatters";
 import {
@@ -67,6 +68,7 @@ const groupByLabels = {
 };
 
 export default function AnalyticsDetail({ entity, groupBy, stats }) {
+    const { isDark } = useTheme();
     if (!entity || !stats) {
         return (
             <AdminLayout title="Detail Analitik Tidak Ditemukan">
@@ -220,20 +222,36 @@ export default function AnalyticsDetail({ entity, groupBy, stats }) {
                                     datasets: [
                                         {
                                             data: distributionData,
-                                            backgroundColor: [
-                                                "#f1f5f9", // STS
-                                                "#cbd5e1", // TS
-                                                "#94a3b8", // N
-                                                "#64748b", // S
-                                                "#334155", // SS
-                                            ],
-                                            hoverBackgroundColor: [
-                                                "#e2e8f0",
-                                                "#b4f4d2",
-                                                "#b4f4d2",
-                                                "#475569",
-                                                "#1e293b",
-                                            ],
+                                            backgroundColor: isDark
+                                                ? [
+                                                      "#27272a",
+                                                      "#3f3f46",
+                                                      "#71717a",
+                                                      "#16a34a",
+                                                      "#22c55e",
+                                                  ]
+                                                : [
+                                                      "#e4e4e7",
+                                                      "#a1a1aa",
+                                                      "#52525b",
+                                                      "#16a34a",
+                                                      "#15803d",
+                                                  ],
+                                            hoverBackgroundColor: isDark
+                                                ? [
+                                                      "#3f3f46",
+                                                      "#52525b",
+                                                      "#a1a1aa",
+                                                      "#22c55e",
+                                                      "#4ade80",
+                                                  ]
+                                                : [
+                                                      "#d4d4d8",
+                                                      "#71717a",
+                                                      "#27272a",
+                                                      "#15803d",
+                                                      "#166534",
+                                                  ],
                                             borderWidth: 0,
                                             borderRadius: 6,
                                             barPercentage: 0.65,
@@ -248,15 +266,23 @@ export default function AnalyticsDetail({ entity, groupBy, stats }) {
                                     plugins: {
                                         legend: { display: false },
                                         tooltip: {
-                                            backgroundColor: "#0f172a",
+                                            backgroundColor: isDark
+                                                ? "#fafafa"
+                                                : "#111113",
+                                            titleColor: isDark
+                                                ? "#09090b"
+                                                : "#fafafa",
+                                            bodyColor: isDark
+                                                ? "#27272a"
+                                                : "#d4d4d8",
                                             titleFont: {
                                                 size: 11,
                                                 weight: "600",
-                                                family: "Inter",
+                                                family: "Onest, sans-serif",
                                             },
                                             bodyFont: {
                                                 size: 11,
-                                                family: "Inter",
+                                                family: "Onest, sans-serif",
                                             },
                                             padding: 12,
                                             cornerRadius: 8,
@@ -288,23 +314,30 @@ export default function AnalyticsDetail({ entity, groupBy, stats }) {
                                             beginAtZero: true,
                                             ticks: {
                                                 precision: 0,
-                                                color: "#94a3b8",
+                                                color: isDark
+                                                    ? "#a1a1aa"
+                                                    : "#71717a",
                                                 font: {
                                                     size: 10,
-                                                    family: "JetBrains Mono, monospace",
+                                                    family: "Onest, sans-serif",
                                                 },
                                             },
                                             grid: {
-                                                color: "#f8fafc",
+                                                color: isDark
+                                                    ? "#242429"
+                                                    : "#f4f4f5",
                                                 drawBorder: false,
                                             },
                                         },
                                         x: {
                                             ticks: {
-                                                color: "#64748b",
+                                                color: isDark
+                                                    ? "#d4d4d8"
+                                                    : "#52525b",
                                                 font: {
                                                     size: 10,
                                                     weight: "600",
+                                                    family: "Onest, sans-serif",
                                                 },
                                             },
                                             grid: { display: false },
@@ -319,7 +352,7 @@ export default function AnalyticsDetail({ entity, groupBy, stats }) {
                                     >
                                         <div>
                                             <div className="flex items-center justify-between gap-4 mb-3">
-                                                <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-50 text-[10px] font-mono font-bold text-slate-500 border border-slate-200/60">
+                                                <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-50 text-[10px] tabular-nums font-bold text-slate-500 border border-slate-200/60">
                                                     Pertanyaan Ke-
                                                     {String(index + 1).padStart(
                                                         2,

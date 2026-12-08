@@ -1,71 +1,109 @@
-import { formatScore } from '@/utils/formatters';
-import {
-    HiOutlineArrowTrendingDown,
-    HiOutlineArrowTrendingUp,
-    HiOutlineUserGroup,
-} from 'react-icons/hi2';
+import { formatNumber, formatScore } from "@/utils/formatters";
+import { Link } from "@inertiajs/react";
 
-const cards = [
+const rows = [
     {
-        key: 'highest_rated_teacher',
-        title: 'Guru Rating Tertinggi',
-        icon: HiOutlineArrowTrendingUp,
-        accent: 'border-emerald-200 bg-emerald-50',
-        iconColor: 'text-emerald-600',
-        formatValue: (teacher) => formatScore(teacher.value),
-        suffix: 'skor rata-rata',
+        key: "highest_rated_teacher",
+        label: "Skor Tertinggi",
+        labelClass: "text-green-700 dark:text-green-500",
+        valueClass: "text-green-700 dark:text-green-500",
+        formatMetric: (teacher) => formatScore(teacher.value),
+        formatSub: (teacher) =>
+            teacher.total_evaluations !== undefined
+                ? `${formatNumber(teacher.total_evaluations)} respons terkirim`
+                : "Skor rata-rata tertinggi",
     },
     {
-        key: 'lowest_rated_teacher',
-        title: 'Guru Rating Terendah',
-        icon: HiOutlineArrowTrendingDown,
-        accent: 'border-rose-200 bg-rose-50',
-        iconColor: 'text-rose-600',
-        formatValue: (teacher) => formatScore(teacher.value),
-        suffix: 'skor rata-rata',
+        key: "lowest_rated_teacher",
+        label: "Perlu Pembinaan",
+        labelClass: "text-amber-700 dark:text-amber-400",
+        valueClass: "text-amber-700 dark:text-amber-400",
+        formatMetric: (teacher) => formatScore(teacher.value),
+        formatSub: (teacher) =>
+            teacher.total_evaluations !== undefined
+                ? `${formatNumber(teacher.total_evaluations)} respons terkirim`
+                : "Skor rata-rata terendah",
     },
     {
-        key: 'most_evaluated_teacher',
-        title: 'Guru Paling Banyak Dievaluasi',
-        icon: HiOutlineUserGroup,
-        accent: 'border-blue-200 bg-blue-50',
-        iconColor: 'text-blue-600',
-        formatValue: (teacher) => teacher.value,
-        suffix: 'respons evaluasi',
+        key: "most_evaluated_teacher",
+        label: "Responden Terbanyak",
+        labelClass: "text-zinc-500 dark:text-zinc-400",
+        valueClass: "text-zinc-950 dark:text-white",
+        formatMetric: (teacher) => formatNumber(teacher.value),
+        formatSub: (teacher) =>
+            teacher.average_score !== undefined
+                ? `Rerata skor ${formatScore(teacher.average_score)} / 5,00`
+                : "Total respons evaluasi",
     },
 ];
 
 export default function TeacherHighlights({ insights }) {
     return (
-        <div className="grid gap-4 lg:grid-cols-3">
-            {cards.map((card) => {
-                const teacher = insights[card.key];
-                const Icon = card.icon;
+        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#121215]">
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+                <div>
+                    <h3 className="font-display text-[15px] font-bold tracking-tight text-zinc-950 dark:text-white">
+                        Sorotan Kinerja Guru
+                    </h3>
+                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        Ringkasan capaian evaluasi pada filter berjalan
+                    </p>
+                </div>
+                <Link
+                    href={route("admin.teacher-rankings.index")}
+                    className="shrink-0 text-xs font-semibold text-green-700 hover:underline dark:text-green-500"
+                >
+                    Peringkat →
+                </Link>
+            </div>
 
-                return (
-                    <div
-                        key={card.key}
-                        className={`rounded-xl border p-5 ${card.accent}`}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-medium text-slate-600">
-                                    {card.title}
+            <div className="flex-1 divide-y divide-zinc-200 dark:divide-zinc-800">
+                {rows.map((row) => {
+                    const teacher = insights?.[row.key];
+
+                    return (
+                        <div
+                            key={row.key}
+                            className="flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-150 hover:bg-zinc-50 dark:hover:bg-white/[0.02]"
+                        >
+                            <div className="min-w-0">
+                                <p
+                                    className={`text-xs font-semibold ${row.labelClass}`}
+                                >
+                                    {row.label}
                                 </p>
-                                <p className="mt-2 text-lg font-bold text-slate-800">
-                                    {teacher?.nama ?? 'Belum ada data'}
+                                <p className="font-display mt-1 truncate text-[15px] font-bold text-zinc-950 dark:text-white">
+                                    {teacher?.nama ?? "Belum ada data"}
+                                </p>
+                                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                    {teacher
+                                        ? row.formatSub(teacher)
+                                        : "Akan tampil setelah evaluasi dikirim"}
                                 </p>
                             </div>
-                            <Icon className={`h-6 w-6 shrink-0 ${card.iconColor}`} />
+
+                            <div className="shrink-0 text-right">
+                                <div
+                                    className={`num-clean text-[22px] font-bold leading-none tracking-tight ${
+                                        teacher
+                                            ? row.valueClass
+                                            : "text-zinc-300 dark:text-zinc-700"
+                                    }`}
+                                >
+                                    {teacher ? row.formatMetric(teacher) : "—"}
+                                </div>
+                                {teacher && (
+                                    <div className="mt-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+                                        {row.key === "most_evaluated_teacher"
+                                            ? "respons"
+                                            : "dari 5,00"}
+                                    </div>
+                                )}
+                            </div>
                         </div>
-                        <p className="mt-3 text-sm text-slate-600">
-                            {teacher
-                                ? `${card.formatValue(teacher)} ${card.suffix}`
-                                : 'Data akan tampil setelah evaluasi dikirim.'}
-                        </p>
-                    </div>
-                );
-            })}
+                    );
+                })}
+            </div>
         </div>
     );
 }

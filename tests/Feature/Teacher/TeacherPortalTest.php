@@ -80,6 +80,7 @@ class TeacherPortalTest extends TestCase
                 ->component('Teacher/Dashboard')
                 ->where('stats.total_evaluations', 1)
                 ->where('stats.average_score', 4.5)
+                ->has('teachingSummary')
             );
 
         // Evaluation results index

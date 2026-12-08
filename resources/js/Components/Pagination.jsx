@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { HiOutlineChevronLeft, HiOutlineChevronRight } from 'react-icons/hi2';
+import { Link } from "@inertiajs/react";
+import { HiOutlineChevronLeft, HiOutlineChevronRight } from "react-icons/hi2";
 
 export default function Pagination({ links }) {
     if (!links || links.length <= 3) {
@@ -11,16 +11,16 @@ export default function Pagination({ links }) {
             className="flex flex-wrap items-center justify-between gap-3"
             aria-label="Paginasi"
         >
-            <p className="text-sm text-slate-600">
-                {links[0].label.includes('Previous') ||
-                links[links.length - 1].label.includes('Next')
-                    ? 'Navigasi halaman'
-                    : 'Halaman'}
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                {links[0].label.includes("Previous") ||
+                links[links.length - 1].label.includes("Next")
+                    ? "Navigasi halaman"
+                    : "Halaman"}
             </p>
 
             <div className="flex flex-wrap items-center gap-1">
                 {links.map((link, index) => {
-                    if (link.label.includes('Previous')) {
+                    if (link.label.includes("Previous")) {
                         return (
                             <PaginationLink
                                 key={index}
@@ -31,7 +31,7 @@ export default function Pagination({ links }) {
                         );
                     }
 
-                    if (link.label.includes('Next')) {
+                    if (link.label.includes("Next")) {
                         return (
                             <PaginationLink
                                 key={index}
@@ -46,15 +46,15 @@ export default function Pagination({ links }) {
                     return (
                         <Link
                             key={index}
-                            href={link.url || '#'}
+                            href={link.url || "#"}
                             preserveState
                             preserveScroll
-                            className={`inline-flex min-w-9 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition ${
+                            className={`motion-press inline-flex min-w-9 items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold ${
                                 link.active
-                                    ? 'bg-emerald-600 text-white'
+                                    ? "bg-green-700 text-white dark:bg-green-600"
                                     : link.url
-                                      ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                                      : 'cursor-not-allowed border border-slate-100 bg-slate-50 text-slate-400'
+                                      ? "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                      : "cursor-not-allowed border border-zinc-100 bg-zinc-50 text-zinc-400 dark:border-zinc-800/60 dark:bg-zinc-900 dark:text-zinc-600"
                             }`}
                         >
                             {link.label}
@@ -66,18 +66,18 @@ export default function Pagination({ links }) {
     );
 }
 
-function PaginationLink({ link, label, icon: Icon, iconPosition = 'left' }) {
+function PaginationLink({ link, label, icon: Icon, iconPosition = "left" }) {
     const baseClasses =
-        'inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-medium transition';
+        "motion-press inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold";
 
     if (!link.url) {
         return (
             <span
-                className={`${baseClasses} cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400`}
+                className={`${baseClasses} cursor-not-allowed border-zinc-100 bg-zinc-50 text-zinc-400 dark:border-zinc-800/60 dark:bg-zinc-900 dark:text-zinc-600`}
             >
-                {iconPosition === 'left' && <Icon className="h-4 w-4" />}
+                {iconPosition === "left" && <Icon className="h-4 w-4" />}
                 {label}
-                {iconPosition === 'right' && <Icon className="h-4 w-4" />}
+                {iconPosition === "right" && <Icon className="h-4 w-4" />}
             </span>
         );
     }
@@ -87,11 +87,11 @@ function PaginationLink({ link, label, icon: Icon, iconPosition = 'left' }) {
             href={link.url}
             preserveState
             preserveScroll
-            className={`${baseClasses} border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}
+            className={`${baseClasses} border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-300 dark:hover:bg-zinc-800`}
         >
-            {iconPosition === 'left' && <Icon className="h-4 w-4" />}
+            {iconPosition === "left" && <Icon className="h-4 w-4" />}
             {label}
-            {iconPosition === 'right' && <Icon className="h-4 w-4" />}
+            {iconPosition === "right" && <Icon className="h-4 w-4" />}
         </Link>
     );
 }

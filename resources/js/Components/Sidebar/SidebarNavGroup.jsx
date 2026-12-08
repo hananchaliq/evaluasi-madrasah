@@ -1,12 +1,12 @@
-import SidebarNavItem from './SidebarNavItem';
+import SidebarNavItem from "./SidebarNavItem";
 
 export default function SidebarNavGroup({ group, onNavigate }) {
     return (
         <div>
-            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="px-3 pb-1.5 text-[11px] font-semibold text-zinc-500">
                 {group.label}
             </p>
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
                 {group.items.map((item) => (
                     <li key={item.key}>
                         <SidebarNavItem

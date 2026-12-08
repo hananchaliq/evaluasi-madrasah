@@ -20,40 +20,49 @@ export default function Sidebar({ isOpen, onClose }) {
               ? teacherNavigation
               : studentNavigation;
 
+    const roleSubtitle =
+        userRole === "admin"
+            ? "Panel Admin"
+            : userRole === "teacher"
+              ? "Portal Guru"
+              : "Portal Siswa";
+
     const sidebarContent = (
-        <div className="flex h-full flex-col">
-            <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-4">
+        <div className="flex h-full flex-col bg-[#111113] text-zinc-100 dark:bg-[#0E0E10]">
+            {/* Brand Header */}
+            <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-zinc-800 px-5">
                 <Link
                     href={route("dashboard")}
-                    className="flex items-center gap-3"
+                    className="flex items-center gap-2.5"
                     onClick={onClose}
                 >
-                    <div className="flex items-center gap-2">
-                        <ApplicationLogo className="h-10 w-auto fill-current text-emerald-400" />
-                        <LembagaLogo className="h-10 w-auto fill-current text-emerald-400" />
+                    <div className="flex items-center gap-1.5">
+                        <ApplicationLogo className="h-7 w-auto" />
+                        <LembagaLogo className="h-7 w-auto" />
                     </div>
-                    <div className="min-w-0 flex flex-col -space-y-0.5">
-                        <p className="truncate text-xs font-semibold text-emerald-500 uppercase tracking-wider leading-none">
-                            Sistem Evaluasi
-                        </p>
-                        <p className="truncate text-lg font-bold text-white tracking-tight leading-tight mt-0.5">
-                            MAKN ENDE
-                        </p>
+                    <div className="min-w-0">
+                        <div className="font-display truncate text-[15px] font-bold leading-tight tracking-tight text-white">
+                            MAKN Ende
+                        </div>
+                        <div className="truncate text-[11.5px] text-zinc-400">
+                            {roleSubtitle}
+                        </div>
                     </div>
                 </Link>
 
                 <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
-                    aria-label="Tutup menu"
+                    className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:hidden"
+                    aria-label="Tutup menu navigasi"
                 >
                     <HiOutlineXMark className="h-5 w-5" />
                 </button>
             </div>
 
+            {/* Navigation */}
             <nav
-                className="sidebar-scroll flex-1 space-y-6 overflow-y-auto px-3 py-4"
+                className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3.5 py-5"
                 aria-label="Navigasi utama"
             >
                 {navigation.map((group) => (
@@ -65,10 +74,13 @@ export default function Sidebar({ isOpen, onClose }) {
                 ))}
             </nav>
 
-            <div className="shrink-0 border-t border-slate-800 px-4 py-4">
-                <p className="text-center text-xs text-slate-500">
-                    Madrasah Aliyah Kejuruan Negeri Ende
-                </p>
+            {/* Footer */}
+            <div className="flex shrink-0 items-center justify-between border-t border-zinc-800 px-5 py-4 text-xs text-zinc-400">
+                <span className="truncate">MAKN Ende</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                    Aktif
+                </span>
             </div>
         </div>
     );
@@ -76,7 +88,7 @@ export default function Sidebar({ isOpen, onClose }) {
     return (
         <>
             <div
-                className={`fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+                className={`fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden ${
                     isOpen
                         ? "pointer-events-auto opacity-100"
                         : "pointer-events-none opacity-0"
@@ -86,7 +98,7 @@ export default function Sidebar({ isOpen, onClose }) {
             />
 
             <aside
-                className={`fixed inset-y-0 inset-s-0 z-50 w-72 transform bg-slate-900 shadow-xl transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+                className={`fixed inset-y-0 inset-s-0 z-50 w-[264px] transform border-r border-zinc-800 bg-[#111113] transition-transform duration-200 ease-out dark:bg-[#0E0E10] lg:translate-x-0 ${
                     isOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
                 aria-label="Sidebar"

@@ -197,6 +197,10 @@ class AnalyticsMonitoringRankingsReportsTest extends TestCase
                 ->where('insights.response_rate', 50)
                 ->where('insights.completion_percentage', 50)
                 ->where('insights.average_institution_score', 4)
+                ->has('classProgress', 1)
+                ->where('classProgress.0.submitted', 2)
+                ->where('classProgress.0.expected', 4)
+                ->where('classProgress.0.percentage', 50)
             );
     }
 
