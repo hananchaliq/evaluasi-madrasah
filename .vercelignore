@@ -1,0 +1,17 @@
+vendor/
+node_modules/
+storage/
+bootstrap/cache/
+public/build/
+dist-demo/
+tests/
+database/
+app/
+config/
+routes/
+hash.php
+.env
+.env.*
+.git/
+*.sqlite
+*.log
