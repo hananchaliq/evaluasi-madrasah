@@ -1,0 +1,11 @@
+{
+    "installCommand": "pnpm install",
+    "buildCommand": "pnpm run build:demo",
+    "outputDirectory": "dist-demo",
+    "rewrites": [
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
+        }
+    ]
+}
