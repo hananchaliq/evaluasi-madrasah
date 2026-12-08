@@ -1,6 +1,6 @@
 {
-    "installCommand": "pnpm install",
-    "buildCommand": "pnpm run build:demo",
+    "installCommand": "npm install --no-audit --no-fund",
+    "buildCommand": "npm run build:demo",
     "outputDirectory": "dist-demo",
     "rewrites": [
         {
