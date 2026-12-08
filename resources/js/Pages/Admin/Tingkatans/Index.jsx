@@ -13,6 +13,7 @@ import {
     HiOutlinePencilSquare,
     HiOutlinePlus,
     HiOutlineTrash,
+    HiOutlineArrowUpTray,
 } from 'react-icons/hi2';
 
 export default function Index({ tingkatans, filters }) {
@@ -72,13 +73,22 @@ export default function Index({ tingkatans, filters }) {
                             Kelola data tingkatan madrasah.
                         </p>
                     </div>
-                    <Link
-                        href={route('admin.tingkatans.create')}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                    >
-                        <HiOutlinePlus className="h-4 w-4" />
-                        Tambah Tingkatan
-                    </Link>
+                    <div className="flex gap-2">
+                        <Link
+                            href={route('admin.imports.show', 'tingkatans')}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                        >
+                            <HiOutlineArrowUpTray className="h-4 w-4" />
+                            Import Excel
+                        </Link>
+                        <Link
+                            href={route('admin.tingkatans.create')}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                            <HiOutlinePlus className="h-4 w-4" />
+                            Tambah Tingkatan
+                        </Link>
+                    </div>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">

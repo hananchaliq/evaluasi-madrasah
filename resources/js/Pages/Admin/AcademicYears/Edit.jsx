@@ -15,7 +15,7 @@ export default function Edit({ academicYear }) {
 
     const submit = (e) => {
         e.preventDefault();
-        put(route('academic-years.update', academicYear.id));
+        put(route('admin.academic-years.update', academicYear.id));
     };
 
     return (
@@ -75,7 +75,7 @@ export default function Edit({ academicYear }) {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('academic-years.index')}>
+                            <Link href={route('admin.academic-years.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

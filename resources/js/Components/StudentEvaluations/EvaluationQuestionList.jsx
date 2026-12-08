@@ -11,45 +11,102 @@ export function EvaluationQuestionList({
     readOnly = false,
     onChange,
 }) {
+    // Mengatur visual bulatan berurutan dari 1 (Kiri) ke 5 (Kanan)
+    // 1 & 2 = Ungu (Tidak Setuju), 3 = Netral, 4 & 5 = Hijau (Setuju)
+    const getCircleStyles = (score, isSelected) => {
+        switch (score) {
+            case 1: // Paling Kiri - Sangat Tidak Setuju (Besar)
+                return {
+                    size: "h-12 w-12 sm:h-14 sm:w-14",
+                    color: isSelected
+                        ? "border-purple-600/80 bg-purple-600/80 text-white ring-4 ring-purple-100"
+                        : "border-purple-400/70 text-purple-500/80 hover:bg-purple-50/50",
+                };
+            case 2: // Kiri Tengah - Tidak Setuju (Sedang)
+                return {
+                    size: "h-9 w-9 sm:h-11 sm:w-11",
+                    color: isSelected
+                        ? "border-purple-500/70 bg-purple-500/70 text-white ring-4 ring-purple-50/50"
+                        : "border-purple-300/70 text-purple-400/80 hover:bg-purple-50/30",
+                };
+            case 3: // Tengah - Netral (Kecil)
+                return {
+                    size: "h-7 w-7 sm:h-8 sm:w-8",
+                    color: isSelected
+                        ? "border-slate-500 bg-slate-500 text-white ring-4 ring-slate-100"
+                        : "border-slate-300 text-slate-400 hover:bg-slate-100",
+                };
+            case 4: // Kanan Tengah - Setuju (Sedang)
+                return {
+                    size: "h-9 w-9 sm:h-11 sm:w-11",
+                    color: isSelected
+                        ? "border-emerald-500/70 bg-emerald-500/70 text-white ring-4 ring-emerald-50/50"
+                        : "border-emerald-300/70 text-emerald-400/80 hover:bg-emerald-50/30",
+                };
+            case 5: // Paling Kanan - Sangat Setuju (Besar)
+                return {
+                    size: "h-12 w-12 sm:h-14 sm:w-14",
+                    color: isSelected
+                        ? "border-emerald-600/80 bg-emerald-600/80 text-white ring-4 ring-emerald-100"
+                        : "border-emerald-400/70 text-emerald-500/80 hover:bg-emerald-50/50",
+                };
+            default:
+                return { size: "h-10 w-10", color: "border-slate-300" };
+        }
+    };
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-12">
             {questions.map((question, index) => (
                 <div
                     key={question.id}
-                    className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+                    className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-10"
                 >
-                    <div className="flex gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700">
-                            {index + 1}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-slate-800 sm:text-base">
+                    <div className="space-y-8">
+                        {/* Judul Pertanyaan */}
+                        <div className="text-center">
+                            <p className="text-base font-semibold text-slate-800 sm:text-lg max-w-2xl mx-auto leading-relaxed">
                                 {question.pertanyaan}
                             </p>
+                        </div>
 
-                            <div className="mt-4">
-                                <InputLabel
-                                    value="Pilih Skor"
-                                    className="sr-only"
-                                />
-                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                                    {evaluationScale.map((scale) => {
+                        {/* Tempat Memilih Skor */}
+                        <div className="mt-8">
+                            <InputLabel
+                                value="Pilih Skor"
+                                className="sr-only"
+                            />
+
+                            <div className="flex flex-row items-center justify-center gap-4 sm:gap-8 py-4 select-none">
+                                {/* Label Kiri: Tidak Setuju */}
+                                <span className="text-sm font-semibold text-purple-600/90 mr-2 sm:mr-4">
+                                    Tidak Sesuai
+                                </span>
+
+                                {/* Mengurutkan skala naik dari kecil ke besar (1 ke 5) */}
+                                {[...evaluationScale]
+                                    .sort((a, b) => a.score - b.score)
+                                    .map((scale) => {
                                         const isSelected =
                                             Number(answers[question.id]) ===
                                             scale.score;
-
-                                        // ID unik untuk sinkronisasi klik label & radio input
                                         const inputId = `q_${question.id}_s_${scale.score}`;
+                                        const styles = getCircleStyles(
+                                            scale.score,
+                                            isSelected,
+                                        );
 
                                         return (
                                             <label
                                                 htmlFor={inputId}
                                                 key={scale.score}
-                                                className={`flex cursor-pointer flex-col items-center rounded-lg border px-3 py-3 text-center transition ${
-                                                    isSelected
-                                                        ? "border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold shadow-sm ring-1 ring-emerald-500"
-                                                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-slate-100/50"
-                                                } ${readOnly ? "cursor-default opacity-60 pointer-events-none" : ""}`}
+                                                title={scale.description}
+                                                className={`
+                                                    flex cursor-pointer items-center justify-center rounded-full border-2 
+                                                    transition-all duration-200 ease-in-out font-bold
+                                                    ${styles.size} ${styles.color}
+                                                    ${readOnly ? "cursor-default opacity-40 pointer-events-none" : ""}
+                                                `}
                                             >
                                                 <input
                                                     id={inputId}
@@ -66,16 +123,24 @@ export function EvaluationQuestionList({
                                                     }
                                                     className="sr-only"
                                                 />
-                                                <span className="text-lg font-bold">
+                                                {/* Indikator angka di dalam lingkaran saat aktif */}
+                                                <span
+                                                    className={
+                                                        isSelected
+                                                            ? "text-white text-xs"
+                                                            : "opacity-0 text-[10px]"
+                                                    }
+                                                >
                                                     {scale.score}
-                                                </span>
-                                                <span className="mt-1 text-xs font-medium">
-                                                    {scale.label}
                                                 </span>
                                             </label>
                                         );
                                     })}
-                                </div>
+
+                                {/* Label Kanan: Setuju */}
+                                <span className="text-sm font-semibold text-emerald-600/90 ml-2 sm:ml-4">
+                                    Sesuai
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -83,7 +148,10 @@ export function EvaluationQuestionList({
             ))}
 
             {errors.answers && (
-                <InputError message={errors.answers} className="mt-2" />
+                <InputError
+                    message={errors.answers}
+                    className="mt-2 text-center"
+                />
             )}
         </div>
     );
@@ -121,3 +189,6 @@ export function EvaluationFormActions({
         </div>
     );
 }
+
+export default EvaluationQuestionList;
+

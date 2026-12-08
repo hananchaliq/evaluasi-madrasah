@@ -64,19 +64,23 @@ class TeacherController extends Controller
    {
       // Jalankan DB Transaction biar proses insert aman sentosa
       DB::transaction(function () use ($request) {
+         $validated = $request->validated();
+         $cleanNip = trim($validated['nip']);
+         $cleanEmail = trim($validated['email']);
+
          // 1. Buat user loginnya terlebih dahulu
          $user = User::create([
-            'name' => $request->validated('nama'),
-            'email' => $request->validated('email'),
+            'name' => $validated['nama'],
+            'email' => $cleanEmail,
             'role' => 'teacher',
-            'password' => Hash::make($request->validated('nip')), // Password default menggunakan NIP
+            'password' => Hash::make($cleanNip), // Password default menggunakan NIP
          ]);
 
          // 2. Buat data detail gurunya, hubungkan lewat user_id
          Teacher::create([
             'user_id' => $user->id,
-            'nama' => $request->validated('nama'),
-            'nip' => $request->validated('nip'),
+            'nama' => $validated['nama'],
+            'nip' => $cleanNip,
          ]);
       });
 
@@ -104,19 +108,33 @@ class TeacherController extends Controller
    public function update(UpdateTeacherRequest $request, Teacher $teacher): RedirectResponse
    {
       DB::transaction(function () use ($request, $teacher) {
-         // 1. Update data guru di tabel teachers
-         $teacher->update([
-            'nama' => $request->validated('nama'),
-            'nip' => $request->validated('nip'),
-         ]);
+         $validated = $request->validated();
+         $cleanNip = trim($validated['nip']);
+         $cleanEmail = trim($validated['email']);
 
-         // 2. Update data akun di tabel users melalui relasi
+         // 1. Update atau buat data akun di tabel users melalui relasi
          if ($teacher->user) {
             $teacher->user->update([
-               'name' => $request->validated('nama'),
-               'email' => $request->validated('email'),
+               'name' => $validated['nama'],
+               'email' => $cleanEmail,
+               'role' => 'teacher',
             ]);
+         } else {
+            $user = User::create([
+               'name' => $validated['nama'],
+               'email' => $cleanEmail,
+               'password' => Hash::make($cleanNip),
+               'role' => 'teacher',
+            ]);
+            $teacher->user_id = $user->id;
          }
+
+         // 2. Update data guru di tabel teachers
+         $teacher->update([
+            'nama' => $validated['nama'],
+            'nip' => $cleanNip,
+            'user_id' => $teacher->user_id,
+         ]);
       });
 
       return redirect()

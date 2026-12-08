@@ -24,6 +24,12 @@ class AuditLogFilterRequest extends FormRequest
      */
     public function rules(): array
     {
+        $dateToRules = ['nullable', 'date'];
+
+        if ($this->filled('date_from')) {
+            $dateToRules[] = 'after_or_equal:date_from';
+        }
+
         return [
             'search' => ['nullable', 'string', 'max:255'],
             'action' => ['nullable', 'string', Rule::in([
@@ -37,7 +43,7 @@ class AuditLogFilterRequest extends FormRequest
             ])],
             'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'date_from' => ['nullable', 'date'],
-            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'date_to' => $dateToRules,
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

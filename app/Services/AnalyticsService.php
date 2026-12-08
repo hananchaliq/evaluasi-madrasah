@@ -44,89 +44,15 @@ class AnalyticsService
       $statistics = $this->getGroupedStatistics($filters, $groupBy, $search, $request);
       $rankings = $this->getTeacherRankings($filters);
 
-      // --- BERIKUT INTEGRASI FITUR DETAIL DILALUKAN SECARA DINAMIS ---
+      // --- BERIKUT INTEGRASI FITUR DETAIL DILAKUKAN SECARA DINAMIS ---
       $focusedEntityId = $request->input('focused_entity_id');
       $focusedEntity = null;
       $focusedStats = null;
 
-      if ($focusedEntityId) {
-         $focusedEntity = $this->resolveEntityInfo($groupBy, $focusedEntityId);
-
-         if ($focusedEntity) {
-            $currentEntityRow = collect($statistics->items())->firstWhere('entity_id', (int) $focusedEntityId)
-               ?? collect($this->getAllStatisticsForPdf($filters, $groupBy, ''))->firstWhere('entity_id', (int) $focusedEntityId);
-
-            if ($currentEntityRow) {
-               // 1. HITUNG TOTAL TARGET SISWA SECARA DINAMIS BERDASARKAN GROUP BY
-               $totalTargetSiswa = match ($groupBy) {
-                     // Jika filter per Kelas, targetnya adalah jumlah siswa di kelas itu
-                  self::GROUP_CLASS => DB::table('students')
-                     ->where('kelas_id', $focusedEntityId)
-                     ->count(),
-
-                     // Jika filter per Guru / Mapel / Kategori, targetnya adalah total siswa 
-                     // yang terikat di dalam plotting 'teaching_assignments' untuk entitas tersebut
-                  self::GROUP_TEACHER => DB::table('teaching_assignments')
-                     ->join('students', 'students.kelas_id', '=', 'teaching_assignments.kelas_id')
-                     ->where('teaching_assignments.teacher_id', $focusedEntityId)
-                     ->where('teaching_assignments.academic_year_id', $filters['academic_year_id'])
-                     ->where('teaching_assignments.semester_id', $filters['semester_id'])
-                     ->count('students.id'),
-
-                  self::GROUP_SUBJECT => DB::table('teaching_assignments')
-                     ->join('students', 'students.kelas_id', '=', 'teaching_assignments.kelas_id')
-                     ->where('teaching_assignments.subject_id', $focusedEntityId)
-                     ->where('teaching_assignments.academic_year_id', $filters['academic_year_id'])
-                     ->where('teaching_assignments.semester_id', $filters['semester_id'])
-                     ->count('students.id'),
-
-                  // Default fallback jika data target skala makro (mengambil total seluruh siswa aktif)
-                  default => DB::table('students')->count(),
-               };
-
-               // 2. JALANKAN RUMUS PERSENTASE RESPONSE RATE
-               // Rumus: (Total Respons / Total Target) * 100
-               $totalResponses = $currentEntityRow['total_responses'];
-               $responseRate = $totalTargetSiswa > 0
-                  ? round(($totalResponses / $totalTargetSiswa) * 100, 2)
-                  : 0;
-
-               // Amankan angka jika kalkulasi melebih 100% karena kuesioner ganda
-               if ($responseRate > 100) {
-                  $responseRate = 100;
-               }
-
-               // 3. AMBIL DATA PERTANYAAN
-               $questionsStats = DB::table('evaluation_answers')
-                  ->join('evaluations', 'evaluations.id', '=', 'evaluation_answers.evaluation_id')
-                  ->join('questions', 'questions.id', '=', 'evaluation_answers.question_id')
-                  ->where('evaluations.status', Evaluation::STATUS_SUBMITTED)
-                  ->where($this->getForeignKeyMapping($groupBy, $focusedEntityId))
-                  ->select([
-                     'questions.id',
-                     'questions.pertanyaan',
-                     DB::raw('AVG(evaluation_answers.score) as avg_score'),
-                     DB::raw('COUNT(evaluation_answers.id) as total')
-                  ])
-                  ->groupBy('questions.id', 'questions.pertanyaan')
-                  ->get()
-                  ->map(fn($q) => [
-                     'id' => $q->id,
-                     'pertanyaan' => $q->pertanyaan,
-                     'avg_score' => $this->roundScore($q->avg_score),
-                     'total' => (int) $q->total
-                  ]);
-
-               $focusedStats = [
-                  'average_score' => $currentEntityRow['average_score'],
-                  'highest_score' => $currentEntityRow['highest_score'],
-                  'lowest_score' => $currentEntityRow['lowest_score'],
-                  'total_responses' => $totalResponses,
-                  'response_rate' => $responseRate, // Sekarang nilainya sudah murni hasil rumus dinamis!
-                  'questions' => $questionsStats
-               ];
-            }
-         }
+      if ($focusedEntityId && is_numeric($focusedEntityId)) {
+         $detail = $this->buildEntityDetail($filters, $groupBy, (int) $focusedEntityId);
+         $focusedEntity = $detail['entity'];
+         $focusedStats = $detail['stats'];
       }
 
       return [
@@ -140,6 +66,171 @@ class AnalyticsService
          'focusedStats' => $focusedStats,   // Terlempar ke React Index.jsx
          ...$filterOptions,
       ];
+   }
+
+   /**
+    * Fetch lightweight detail analytics for a single entity without running full index aggregations.
+    *
+    * @return array{entity: ?array<string, mixed>, groupBy: string, stats: ?array<string, mixed>}
+    */
+   public function getEntityDetail(Request $request, int $id): array
+   {
+      $academicYears = AcademicYear::query()
+         ->orderByDesc('is_active')
+         ->orderByDesc('nama')
+         ->get(['id', 'nama', 'is_active']);
+
+      $filters = $this->resolveFilters($request, $academicYears);
+      $groupBy = $this->resolveGroupBy($request->input('group_by'));
+
+      $detail = $this->buildEntityDetail($filters, $groupBy, $id);
+
+      return [
+         'entity' => $detail['entity'],
+         'groupBy' => $groupBy,
+         'stats' => $detail['stats'],
+      ];
+   }
+
+   /**
+    * @param  array<string, int|null>  $filters
+    * @return array{entity: ?array<string, mixed>, stats: ?array<string, mixed>}
+    */
+   private function buildEntityDetail(array $filters, string $groupBy, int $entityId): array
+   {
+      $entity = $this->resolveEntityInfo($groupBy, $entityId);
+
+      if (! $entity) {
+         return [
+            'entity' => null,
+            'stats' => null,
+         ];
+      }
+
+      $entityEvaluations = $this->baseEvaluationQuery($filters)
+         ->where($this->getForeignKeyMapping($groupBy, $entityId));
+
+      $aggregate = (clone $entityEvaluations)
+         ->selectRaw('AVG(evaluations.average_score) as average_score')
+         ->selectRaw('MAX(evaluations.average_score) as highest_score')
+         ->selectRaw('MIN(evaluations.average_score) as lowest_score')
+         ->selectRaw('COUNT(*) as total_responses')
+         ->first();
+
+      $totalResponses = (int) ($aggregate?->total_responses ?? 0);
+      $expectedEvaluations = $this->calculateExpectedEvaluationsForEntity($filters, $groupBy, $entityId);
+      $responseRate = $expectedEvaluations > 0
+         ? min(100, round(($totalResponses / $expectedEvaluations) * 100, 2))
+         : 0;
+
+      $filteredEvaluationIds = (clone $entityEvaluations)->select('evaluations.id');
+
+      $questionsStats = DB::table('evaluation_answers')
+         ->join('evaluations', 'evaluations.id', '=', 'evaluation_answers.evaluation_id')
+         ->join('questions', 'questions.id', '=', 'evaluation_answers.question_id')
+         ->whereIn('evaluations.id', $filteredEvaluationIds)
+         ->select([
+            'questions.id',
+            'questions.pertanyaan',
+            DB::raw('AVG(evaluation_answers.score) as avg_score'),
+            DB::raw('COUNT(evaluation_answers.id) as total'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 1 THEN 1 ELSE 0 END) as skor_1'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 2 THEN 1 ELSE 0 END) as skor_2'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 3 THEN 1 ELSE 0 END) as skor_3'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 4 THEN 1 ELSE 0 END) as skor_4'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 5 THEN 1 ELSE 0 END) as skor_5'),
+         ])
+         ->groupBy('questions.id', 'questions.pertanyaan')
+         ->orderBy('questions.id')
+         ->get()
+         ->map(fn($q) => [
+            'id' => (int) $q->id,
+            'pertanyaan' => $q->pertanyaan,
+            'avg_score' => $this->roundScore($q->avg_score),
+            'total' => (int) $q->total,
+            'skor_1' => (int) $q->skor_1,
+            'skor_2' => (int) $q->skor_2,
+            'skor_3' => (int) $q->skor_3,
+            'skor_4' => (int) $q->skor_4,
+            'skor_5' => (int) $q->skor_5,
+         ]);
+
+      return [
+         'entity' => $entity,
+         'stats' => [
+            'average_score' => $totalResponses > 0 ? $this->roundScore($aggregate?->average_score) : 0,
+            'highest_score' => $totalResponses > 0 ? $this->roundScore($aggregate?->highest_score) : 0,
+            'lowest_score' => $totalResponses > 0 ? $this->roundScore($aggregate?->lowest_score) : 0,
+            'total_responses' => $totalResponses,
+            'response_rate' => $responseRate,
+            'questions' => $questionsStats,
+         ],
+      ];
+   }
+
+   /**
+    * Calculate expected evaluations as sum of unique (kelas, teacher, academic_year, semester) pairs * class student count.
+    *
+    * @param  array<string, int|null>  $filters
+    */
+   private function calculateExpectedEvaluationsForEntity(array $filters, string $groupBy, int $entityId): int
+   {
+      $assignmentQuery = DB::table('teaching_assignments')
+         ->select(
+            'teaching_assignments.kelas_id',
+            'teaching_assignments.teacher_id',
+            'teaching_assignments.academic_year_id',
+            'teaching_assignments.semester_id',
+         )
+         ->distinct();
+
+      if ($filters['academic_year_id']) {
+         $assignmentQuery->where('teaching_assignments.academic_year_id', $filters['academic_year_id']);
+      }
+
+      if ($filters['semester_id']) {
+         $assignmentQuery->where('teaching_assignments.semester_id', $filters['semester_id']);
+      }
+
+      if ($filters['kelas_id']) {
+         $assignmentQuery->where('teaching_assignments.kelas_id', $filters['kelas_id']);
+      }
+
+      if ($filters['subject_id']) {
+         $assignmentQuery->where('teaching_assignments.subject_id', $filters['subject_id']);
+      }
+
+      if ($filters['subject_category_id']) {
+         $assignmentQuery->join('subjects as filter_subjects', 'filter_subjects.id', '=', 'teaching_assignments.subject_id')
+            ->where('filter_subjects.subject_category_id', $filters['subject_category_id']);
+      }
+
+      match ($groupBy) {
+         self::GROUP_TEACHER => $assignmentQuery->where('teaching_assignments.teacher_id', $entityId),
+         self::GROUP_CLASS => $assignmentQuery->where('teaching_assignments.kelas_id', $entityId),
+         self::GROUP_SUBJECT => $assignmentQuery->where('teaching_assignments.subject_id', $entityId),
+         self::GROUP_CATEGORY => $assignmentQuery
+            ->join('subjects as group_subjects', 'group_subjects.id', '=', 'teaching_assignments.subject_id')
+            ->where('group_subjects.subject_category_id', $entityId),
+         self::GROUP_ACADEMIC_YEAR => $assignmentQuery->where('teaching_assignments.academic_year_id', $entityId),
+         self::GROUP_SEMESTER => $assignmentQuery->where('teaching_assignments.semester_id', $entityId),
+         default => null,
+      };
+
+      $pairs = $assignmentQuery->get();
+
+      if ($pairs->isEmpty()) {
+         return 0;
+      }
+
+      $kelasIds = $pairs->pluck('kelas_id')->unique()->values();
+      $studentsByKelas = DB::table('students')
+         ->whereIn('kelas_id', $kelasIds)
+         ->select('kelas_id', DB::raw('COUNT(*) as total'))
+         ->groupBy('kelas_id')
+         ->pluck('total', 'kelas_id');
+
+      return (int) $pairs->sum(fn($pair) => (int) ($studentsByKelas[$pair->kelas_id] ?? 0));
    }
 
    /**
@@ -364,7 +455,7 @@ class AnalyticsService
     * @param  array<string, int|null>  $filters
     * @return array<string, float|int|null>
     */
-   private function getSummaryMetrics(array $filters): array
+   public function getSummaryMetrics(array $filters): array
    {
       $query = $this->baseEvaluationQuery($filters);
 
@@ -463,8 +554,7 @@ class AnalyticsService
          ->join('kelas', 'kelas.id', '=', 'students.kelas_id')
          ->leftJoin('tingkatans', 'tingkatans.id', '=', 'kelas.tingkatan_id')
          ->whereNotNull('students.kelas_id')
-         ->select('kelas.id as entity_id')
-         ->selectRaw("CONCAT(kelas.nama, IF(tingkatans.nama IS NULL, '', CONCAT(' (', tingkatans.nama, ')'))) as label")
+         ->select('kelas.id as entity_id', 'kelas.nama as kelas_nama', 'tingkatans.nama as tingkatan_nama')
          ->selectRaw('AVG(evaluations.average_score) as average_score')
          ->selectRaw('MAX(evaluations.average_score) as highest_score')
          ->selectRaw('MIN(evaluations.average_score) as lowest_score')
@@ -479,7 +569,13 @@ class AnalyticsService
          });
       }
 
-      return $this->mapStatisticRows($query->get());
+      $rows = $query->get()->map(function ($row) {
+         $row->label = $row->kelas_nama . ($row->tingkatan_nama ? ' (' . $row->tingkatan_nama . ')' : '');
+
+         return $row;
+      });
+
+      return $this->mapStatisticRows($rows);
    }
 
    /**
@@ -561,8 +657,7 @@ class AnalyticsService
       $query = $this->baseEvaluationQuery($filters)
          ->join('semesters', 'semesters.id', '=', 'evaluations.semester_id')
          ->join('academic_years', 'academic_years.id', '=', 'semesters.academic_year_id')
-         ->select('semesters.id as entity_id')
-         ->selectRaw("CONCAT(semesters.nama, ' - ', academic_years.nama) as label")
+         ->select('semesters.id as entity_id', 'semesters.nama as semester_nama', 'academic_years.nama as academic_year_nama')
          ->selectRaw('AVG(evaluations.average_score) as average_score')
          ->selectRaw('MAX(evaluations.average_score) as highest_score')
          ->selectRaw('MIN(evaluations.average_score) as lowest_score')
@@ -578,7 +673,13 @@ class AnalyticsService
          });
       }
 
-      return $this->mapStatisticRows($query->get());
+      $rows = $query->get()->map(function ($row) {
+         $row->label = $row->semester_nama . ' - ' . $row->academic_year_nama;
+
+         return $row;
+      });
+
+      return $this->mapStatisticRows($rows);
    }
 
    /**

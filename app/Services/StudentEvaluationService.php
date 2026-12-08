@@ -9,11 +9,11 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 
 class StudentEvaluationService
 {
@@ -216,6 +216,17 @@ class StudentEvaluationService
         $activeQuestionIds = $this->getActiveQuestions()->pluck('id');
 
         DB::transaction(function () use ($evaluation, $answers, $submit, $activeQuestionIds) {
+            $lockedEvaluation = Evaluation::query()
+                ->whereKey($evaluation->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedEvaluation->status === Evaluation::STATUS_SUBMITTED) {
+                throw ValidationException::withMessages([
+                    'evaluation' => 'Evaluasi sudah dikirim dan tidak dapat diubah.',
+                ]);
+            }
+
             foreach ($answers as $answer) {
                 $questionId = (int) $answer['question_id'];
                 $score = $answer['score'] ?? null;
@@ -225,21 +236,27 @@ class StudentEvaluationService
                 }
 
                 if ($score === null || $score === '') {
-                    $evaluation->evaluationAnswers()
+                    $lockedEvaluation->evaluationAnswers()
                         ->where('question_id', $questionId)
                         ->delete();
 
                     continue;
                 }
 
-                $evaluation->evaluationAnswers()->updateOrCreate(
+                $lockedEvaluation->evaluationAnswers()->updateOrCreate(
                     ['question_id' => $questionId],
                     ['score' => (int) $score],
                 );
             }
 
             if ($submit) {
-                $answeredCount = $evaluation->evaluationAnswers()
+                if ($activeQuestionIds->isEmpty()) {
+                    throw ValidationException::withMessages([
+                        'answers' => 'Belum ada pertanyaan evaluasi aktif.',
+                    ]);
+                }
+
+                $answeredCount = $lockedEvaluation->evaluationAnswers()
                     ->whereIn('question_id', $activeQuestionIds)
                     ->count();
 
@@ -249,15 +266,17 @@ class StudentEvaluationService
                     ]);
                 }
 
-                $averageScore = $evaluation->evaluationAnswers()->avg('score');
+                $averageScore = $lockedEvaluation->evaluationAnswers()
+                    ->whereIn('question_id', $activeQuestionIds)
+                    ->avg('score');
 
-                $evaluation->update([
+                $lockedEvaluation->update([
                     'status' => Evaluation::STATUS_SUBMITTED,
                     'average_score' => round((float) $averageScore, 2),
                     'submitted_at' => now(),
                 ]);
             } else {
-                $evaluation->update([
+                $lockedEvaluation->update([
                     'status' => Evaluation::STATUS_DRAFT,
                 ]);
             }
@@ -275,7 +294,7 @@ class StudentEvaluationService
     public function authorizeEvaluation(Evaluation $evaluation, Student $student): void
     {
         if ($evaluation->student_id !== $student->id) {
-            throw new RuntimeException('Evaluasi tidak valid untuk siswa ini.');
+            throw new AuthorizationException('Evaluasi tidak valid untuk siswa ini.');
         }
     }
 

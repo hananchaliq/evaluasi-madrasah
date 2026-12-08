@@ -52,10 +52,10 @@ class EvaluationPeriodController extends Controller
                 fn ($query) => $query->where('semester_id', $request->integer('semester_id')),
             )
             ->when(
-                $request->filled('is_active') && $request->string('is_active') !== '',
+                $request->input('is_active') !== null && $request->input('is_active') !== '',
                 fn ($query) => $query->where(
                     'is_active',
-                    $request->string('is_active') === '1',
+                    (string) $request->input('is_active') === '1',
                 ),
             )
             ->orderByDesc('start_date')

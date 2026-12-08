@@ -20,43 +20,6 @@ export default function ReportFilters({
     filters,
     search,
 }) {
-    const filteredSemesters = useMemo(() => {
-        if (!filters.academic_year_id) {
-            return semesters;
-        }
-
-        return semesters.filter(
-            (semester) =>
-                String(semester.academic_year_id) ===
-                String(filters.academic_year_id),
-        );
-    }, [filters.academic_year_id, semesters]);
-
-    const filteredEvaluationPeriods = useMemo(() => {
-        return evaluationPeriods.filter((period) => {
-            if (
-                filters.academic_year_id &&
-                String(period.academic_year_id) !==
-                    String(filters.academic_year_id)
-            ) {
-                return false;
-            }
-
-            if (
-                filters.semester_id &&
-                String(period.semester_id) !== String(filters.semester_id)
-            ) {
-                return false;
-            }
-
-            return true;
-        });
-    }, [
-        evaluationPeriods,
-        filters.academic_year_id,
-        filters.semester_id,
-    ]);
-
     const [formState, setFormState] = useState({
         search: search || '',
         academic_year_id: filters.academic_year_id || '',
@@ -67,6 +30,43 @@ export default function ReportFilters({
         subject_category_id: filters.subject_category_id || '',
         evaluation_period_id: filters.evaluation_period_id || '',
     });
+
+    const filteredSemesters = useMemo(() => {
+        if (!formState.academic_year_id) {
+            return semesters;
+        }
+
+        return semesters.filter(
+            (semester) =>
+                String(semester.academic_year_id) ===
+                String(formState.academic_year_id),
+        );
+    }, [formState.academic_year_id, semesters]);
+
+    const filteredEvaluationPeriods = useMemo(() => {
+        return evaluationPeriods.filter((period) => {
+            if (
+                formState.academic_year_id &&
+                String(period.academic_year_id) !==
+                    String(formState.academic_year_id)
+            ) {
+                return false;
+            }
+
+            if (
+                formState.semester_id &&
+                String(period.semester_id) !== String(formState.semester_id)
+            ) {
+                return false;
+            }
+
+            return true;
+        });
+    }, [
+        evaluationPeriods,
+        formState.academic_year_id,
+        formState.semester_id,
+    ]);
 
     const buildQueryParams = (overrides = {}) => {
         const state = { ...formState, ...overrides };

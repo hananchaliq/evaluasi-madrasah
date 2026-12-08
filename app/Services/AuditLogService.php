@@ -25,6 +25,7 @@ class AuditLogService
         'teaching-assignments' => 'penugasan mengajar',
         'questions' => 'pertanyaan evaluasi',
         'evaluation-periods' => 'periode evaluasi',
+        'evaluations' => 'evaluasi siswa',
         'student-evaluations' => 'evaluasi siswa',
         'notifications' => 'notifikasi',
         'profile' => 'profil pengguna',
@@ -241,10 +242,25 @@ class AuditLogService
         ]);
     }
 
+    private function normalizeRouteName(string $routeName): string
+    {
+        foreach (['admin.', 'student.', 'teacher.'] as $rolePrefix) {
+            if (str_starts_with($routeName, $rolePrefix)) {
+                return substr($routeName, strlen($rolePrefix));
+            }
+        }
+
+        return $routeName;
+    }
+
     private function shouldSkipRoute(string $routeName): bool
     {
-        return str_starts_with($routeName, 'audit-logs.')
-            || $routeName === 'logout';
+        $normalized = $this->normalizeRouteName($routeName);
+
+        return str_starts_with($normalized, 'audit-logs.')
+            || str_starts_with($normalized, 'imports.')
+            || $routeName === 'logout'
+            || $routeName === 'login';
     }
 
     /**
@@ -252,14 +268,16 @@ class AuditLogService
      */
     private function resolveRouteDefinition(string $routeName, Request $request): ?array
     {
-        if (isset(self::ROUTE_DEFINITIONS[$routeName])) {
-            return self::ROUTE_DEFINITIONS[$routeName];
+        $normalized = $this->normalizeRouteName($routeName);
+
+        if (isset(self::ROUTE_DEFINITIONS[$normalized])) {
+            return self::ROUTE_DEFINITIONS[$normalized];
         }
 
         $action = match (true) {
-            str_ends_with($routeName, '.store') => AuditLog::ACTION_CREATE,
-            str_ends_with($routeName, '.update') => AuditLog::ACTION_UPDATE,
-            str_ends_with($routeName, '.destroy') => AuditLog::ACTION_DELETE,
+            str_ends_with($normalized, '.store') => AuditLog::ACTION_CREATE,
+            str_ends_with($normalized, '.update') => AuditLog::ACTION_UPDATE,
+            str_ends_with($normalized, '.destroy') => AuditLog::ACTION_DELETE,
             default => null,
         };
 
@@ -267,7 +285,7 @@ class AuditLogService
             return null;
         }
 
-        $module = $this->resolveModuleLabel($routeName);
+        $module = $this->resolveModuleLabel($normalized);
 
         $activity = match ($action) {
             AuditLog::ACTION_CREATE => "Menambah data {$module}",
@@ -276,7 +294,7 @@ class AuditLogService
             default => "Aktivitas {$module}",
         };
 
-        if (str_ends_with($routeName, '.destroy')) {
+        if (str_ends_with($normalized, '.destroy')) {
             $subjectName = $this->resolveSubjectName($request);
 
             if ($subjectName) {
@@ -290,9 +308,9 @@ class AuditLogService
         ];
     }
 
-    private function resolveModuleLabel(string $routeName): string
+    private function resolveModuleLabel(string $normalizedRouteName): string
     {
-        $prefix = Str::before($routeName, '.');
+        $prefix = Str::before($normalizedRouteName, '.');
 
         return self::MODULE_LABELS[$prefix] ?? str_replace('-', ' ', $prefix);
     }

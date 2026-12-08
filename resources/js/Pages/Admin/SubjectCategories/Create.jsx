@@ -13,7 +13,7 @@ export default function Create() {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('subject-categories.store'));
+        post(route('admin.subject-categories.store'));
     };
 
     return (
@@ -46,7 +46,7 @@ export default function Create() {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('subject-categories.index')}>
+                            <Link href={route('admin.subject-categories.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

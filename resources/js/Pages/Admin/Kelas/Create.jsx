@@ -14,7 +14,7 @@ export default function Create({ tingkatans }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('kelas.store'));
+        post(route('admin.kelas.store'));
     };
 
     return (
@@ -33,7 +33,7 @@ export default function Create({ tingkatans }) {
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                             Belum ada data tingkatan. Silakan{' '}
                             <Link
-                                href={route('tingkatans.create')}
+                                href={route('admin.tingkatans.create')}
                                 className="font-semibold underline"
                             >
                                 tambah tingkatan
@@ -93,7 +93,7 @@ export default function Create({ tingkatans }) {
                             </div>
 
                             <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                                <Link href={route('kelas.index')}>
+                                <Link href={route('admin.kelas.index')}>
                                     <SecondaryButton type="button">
                                         Batal
                                     </SecondaryButton>

@@ -20,20 +20,18 @@ export default function AnalyticsStatisticsTable({
     const labelHeader = groupByLabels[groupBy] || "Entitas";
 
     const handleViewDetail = (entityId) => {
-        router.get(
-            route("admin.analytics.index"),
-            {
-                ...currentFilters,
-                group_by: groupBy,
-                focused_entity_id: entityId,
-            },
-            { preserveState: true },
-        );
+        // 🛠️ DIUBAH: Mengarah ke route detail (.show) dengan parameter ID entitas
+        router.get(route("admin.analytics.show", { id: entityId }), {
+            // Tetap kirimkan filter yang sedang aktif (misal: academic_year_id, semester_id)
+            // agar halaman detail tahu konteks filter data yang mau ditarik
+            ...currentFilters,
+            group_by: groupBy,
+        });
     };
 
     return (
         <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            {/* Header Tabel: Padding disesuaikan agar fleksibel di mobile */}
+            {/* Header Tabel */}
             <div className="border-b border-slate-200 px-4 py-4 sm:px-6">
                 <h3 className="text-base font-semibold text-slate-800">
                     Statistik per {labelHeader}
@@ -45,7 +43,6 @@ export default function AnalyticsStatisticsTable({
 
             {/* Wrapper Scroll Horizontal Otomatis dengan Touch Support */}
             <div className="w-full overflow-x-auto scrollbar-thin overflow-y-hidden [webkit-overflow-scrolling:touch]">
-                {/* min-w-[800px] memaksa tabel mempertahankan layout kolomnya yang rapi di layar kecil */}
                 <table className="min-w-[800px] w-full divide-y divide-slate-200 table-fixed sm:table-auto">
                     <thead className="bg-slate-50">
                         <tr>
@@ -89,31 +86,24 @@ export default function AnalyticsStatisticsTable({
                                     key={row.entity_id}
                                     className="hover:bg-slate-50 transition-colors"
                                 >
-                                    {/* Kolom No */}
                                     <td className="whitespace-nowrap px-4 py-4 sm:px-6 text-sm text-slate-600 text-start">
                                         {(statistics.from ?? 1) + index}
                                     </td>
-                                    {/* Kolom Nama / Label (Bisa membungkus text jika terlalu panjang) */}
                                     <td className="px-4 py-4 sm:px-6 text-sm font-medium text-slate-800 text-start break-words">
                                         {row.label}
                                     </td>
-                                    {/* Kolom Rata-rata Skor */}
                                     <td className="whitespace-nowrap px-4 py-4 sm:px-6 text-sm font-semibold text-emerald-700 text-center">
                                         {formatScore(row.average_score)}
                                     </td>
-                                    {/* Kolom Skor Tertinggi */}
                                     <td className="whitespace-nowrap px-4 py-4 sm:px-6 text-sm text-slate-600 text-center">
                                         {formatScore(row.highest_score)}
                                     </td>
-                                    {/* Kolom Skor Terendah */}
                                     <td className="whitespace-nowrap px-4 py-4 sm:px-6 text-sm text-slate-600 text-center">
                                         {formatScore(row.lowest_score)}
                                     </td>
-                                    {/* Kolom Total Respons */}
                                     <td className="whitespace-nowrap px-4 py-4 sm:px-6 text-sm text-slate-600 text-center">
                                         {formatNumber(row.total_responses)}
                                     </td>
-                                    {/* Kolom Aksi */}
                                     <td className="whitespace-nowrap px-4 py-4 sm:px-6 text-center text-sm">
                                         <button
                                             type="button"
@@ -133,7 +123,7 @@ export default function AnalyticsStatisticsTable({
                 </table>
             </div>
 
-            {/* Pagination Wrapper: Responsif untuk layar kecil */}
+            {/* Pagination Wrapper */}
             {statistics.data.length > 0 && (
                 <div className="border-t border-slate-200 px-4 py-4 sm:px-6 flex justify-center sm:justify-end">
                     <Pagination links={statistics.links} />

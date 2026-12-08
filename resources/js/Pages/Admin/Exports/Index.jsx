@@ -1,5 +1,8 @@
 import AdminLayout from "@/Layouts/AdminLayout";
+import InputLabel from "@/Components/InputLabel";
+import TextInput from "@/Components/TextInput";
 import { Head } from "@inertiajs/react";
+import { useState } from "react";
 import {
     HiOutlineAcademicCap,
     HiOutlineBookOpen,
@@ -10,7 +13,26 @@ import {
     HiOutlineUsers,
 } from "react-icons/hi2";
 
+function buildExportUrl(routeName, startDate, endDate) {
+    const params = new URLSearchParams();
+
+    if (startDate) {
+        params.set("start_date", startDate);
+    }
+
+    if (endDate) {
+        params.set("end_date", endDate);
+    }
+
+    const query = params.toString();
+
+    return query ? `${route(routeName)}?${query}` : route(routeName);
+}
+
 export default function Index({ exports }) {
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+
     const icons = {
         teachers: HiOutlineUserGroup,
         students: HiOutlineUsers,
@@ -32,8 +54,40 @@ export default function Index({ exports }) {
 
                     <p className="mt-2 text-sm text-emerald-800">
                         Export data master dan laporan dalam format Excel maupun
-                        PDF.
+                        PDF. Kosongkan rentang tanggal untuk mengekspor semua
+                        data.
                     </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <InputLabel
+                                htmlFor="start_date"
+                                value="Tanggal Mulai"
+                            />
+                            <TextInput
+                                id="start_date"
+                                type="date"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                className="mt-1 block w-full"
+                            />
+                        </div>
+                        <div>
+                            <InputLabel
+                                htmlFor="end_date"
+                                value="Tanggal Akhir"
+                            />
+                            <TextInput
+                                id="end_date"
+                                type="date"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                                className="mt-1 block w-full"
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -63,20 +117,22 @@ export default function Index({ exports }) {
                                 </div>
 
                                 <div className="mt-6 flex gap-3">
-                                    {/* EXCEL (tetep Inertia boleh kalau return download/file) */}
                                     <a
-                                        href={route(
+                                        href={buildExportUrl(
                                             `admin.exports.${item.module}.excel`,
+                                            startDate,
+                                            endDate,
                                         )}
                                         className="inline-flex flex-1 items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
                                     >
                                         Excel
                                     </a>
 
-                                    {/* PDF (WAJIB anchor biasa) */}
                                     <a
-                                        href={route(
+                                        href={buildExportUrl(
                                             `admin.exports.${item.module}.pdf`,
+                                            startDate,
+                                            endDate,
                                         )}
                                         target="_blank"
                                         rel="noopener noreferrer"

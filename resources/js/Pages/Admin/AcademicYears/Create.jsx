@@ -15,7 +15,7 @@ export default function Create() {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('academic-years.store'));
+        post(route('admin.academic-years.store'));
     };
 
     return (
@@ -75,7 +75,7 @@ export default function Create() {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('academic-years.index')}>
+                            <Link href={route('admin.academic-years.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

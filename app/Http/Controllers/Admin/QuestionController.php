@@ -32,10 +32,10 @@ class QuestionController extends Controller
                 ),
             )
             ->when(
-                $request->filled('is_active') && $request->string('is_active') !== '',
+                $request->input('is_active') !== null && $request->input('is_active') !== '',
                 fn ($query) => $query->where(
                     'is_active',
-                    $request->string('is_active') === '1',
+                    (string) $request->input('is_active') === '1',
                 ),
             )
             ->orderBy('urutan')
@@ -200,14 +200,16 @@ class QuestionController extends Controller
                 ->with('error', 'Pertanyaan tidak ditemukan.');
         }
 
-        $targetIndex = $request->string('direction') === 'up'
+        $direction = $request->string('direction')->toString();
+
+        $targetIndex = $direction === 'up'
             ? $currentIndex - 1
             : $currentIndex + 1;
 
         if ($targetIndex < 0 || $targetIndex >= count($orderedIds)) {
             return redirect()
                 ->route('admin.questions.index')
-                ->with('error', 'Pertanyaan sudah berada di posisi '.($request->string('direction') === 'up' ? 'teratas' : 'terbawah').'.');
+                ->with('error', 'Pertanyaan sudah berada di posisi '.($direction === 'up' ? 'teratas' : 'terbawah').'.');
         }
 
         [$orderedIds[$currentIndex], $orderedIds[$targetIndex]] = [

@@ -1,31 +1,48 @@
 @import "tailwindcss";
-/* Sasar elemen html dan body agar semua scrollbar di halaman web berubah */
-html, body {
+
+/* 1. IMPORT GOOGLE FONTS DI ATAS SELEKTOR UTAMA */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@200;300;400;500;600;700&display=swap");
+
+/* 2. ATUR FONT SECARA GLOBAL DAN SASAR ELEMEN HTML & BODY */
+html,
+body {
+    font-family:
+        "IBM Plex Sans",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
     scrollbar-width: thin;
     scrollbar-color: #475569 transparent;
+    background-color: #0b121f; /* Warna dasar gelap khas Laravel */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* Chrome, Edge, dan Safari */
-html::-webkit-scrollbar, 
+/* Chrome, Edge, dan Safari untuk Scrollbar Utama */
+html::-webkit-scrollbar,
 body::-webkit-scrollbar {
     width: 6px; /* Naikkan dikit ke 6px biar lebih pas dan elegan saat di-click */
 }
 
-html::-webkit-scrollbar-track, 
+html::-webkit-scrollbar-track,
 body::-webkit-scrollbar-track {
     background: transparent;
 }
 
-html::-webkit-scrollbar-thumb, 
+html::-webkit-scrollbar-thumb,
 body::-webkit-scrollbar-thumb {
     background: #475569;
     border-radius: 999px;
 }
 
-html::-webkit-scrollbar-thumb:hover, 
+html::-webkit-scrollbar-thumb:hover,
 body::-webkit-scrollbar-thumb:hover {
     background: #64748b;
 }
+
+/* Scrollbar Khusus Sidebar atau Elemen Tertentu */
 .sidebar-scroll {
     scrollbar-width: thin;
     scrollbar-color: #475569 transparent;

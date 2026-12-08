@@ -13,7 +13,7 @@ export default function Create() {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('tingkatans.store'));
+        post(route('admin.tingkatans.store'));
     };
 
     return (
@@ -43,7 +43,7 @@ export default function Create() {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('tingkatans.index')}>
+                            <Link href={route('admin.tingkatans.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

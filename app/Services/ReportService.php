@@ -127,24 +127,7 @@ class ReportService
         $search = trim((string) $request->input('search', ''));
 
         $statistics = $this->analyticsService->getAllStatisticsForPdf($filters, $resolvedGroupBy, $search);
-
-        $summaryQuery = \App\Models\Evaluation::query()
-            ->where('status', \App\Models\Evaluation::STATUS_SUBMITTED)
-            ->whereNotNull('average_score');
-
-        if ($filters['academic_year_id']) {
-            $summaryQuery->where('academic_year_id', $filters['academic_year_id']);
-        }
-        if ($filters['semester_id']) {
-            $summaryQuery->where('semester_id', $filters['semester_id']);
-        }
-
-        $summary = [
-            'average_score'   => $this->roundScore($summaryQuery->avg('average_score')),
-            'highest_score'   => $this->roundScore($summaryQuery->max('average_score')),
-            'lowest_score'    => $this->roundScore($summaryQuery->min('average_score')),
-            'total_responses' => (int) (clone $summaryQuery)->count(),
-        ];
+        $summary = $this->analyticsService->getSummaryMetrics($filters);
 
         return [
             'reportType'   => $reportType,
@@ -540,7 +523,7 @@ class ReportService
         $assignmentsByKelas = $assignments->groupBy('kelas_id');
 
         return (int) $students->sum(function (Student $student) use ($assignmentsByKelas) {
-            return $assignmentsByKelas->get($student->kelas_id)?->count() ?? 0;
+            return $assignmentsByKelas->get($student->kelas_id)?->pluck('teacher_id')->unique()->count() ?? 0;
         });
     }
 

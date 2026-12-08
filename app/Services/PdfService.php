@@ -22,6 +22,8 @@ class PdfService
                 'dpi'                  => 150,
                 'isHtml5ParserEnabled' => true,
                 'isRemoteEnabled'      => false,
+                'isJavascriptEnabled'  => false,
+                'isPhpEnabled'         => false,
                 'chroot'               => public_path(),
             ]);
     }
@@ -36,7 +38,7 @@ class PdfService
         array $data,
         string $filename,
         string $orientation = 'landscape',
-    ): \Symfony\Component\HttpFoundation\StreamedResponse {
+    ): \Illuminate\Http\Response {
         return $this->render($view, $data, $orientation)->download($filename);
     }
 
@@ -50,7 +52,7 @@ class PdfService
         array $data,
         string $filename,
         string $orientation = 'landscape',
-    ): \Symfony\Component\HttpFoundation\StreamedResponse {
+    ): \Illuminate\Http\Response {
         return $this->render($view, $data, $orientation)->stream($filename);
     }
 }

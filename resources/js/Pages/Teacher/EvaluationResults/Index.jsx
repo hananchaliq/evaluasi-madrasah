@@ -4,10 +4,16 @@ import { HiOutlineChartPie, HiOutlineDocumentText, HiOutlineUserGroup } from 're
 
 export default function Index({ filters, academicYears, semesters, stats }) {
     const handleFilterChange = (key, value) => {
-        router.get(route('teacher.evaluation-results.index'), {
+        const nextFilters = {
             ...filters,
             [key]: value,
-        }, {
+        };
+
+        if (key === 'academic_year_id') {
+            nextFilters.semester_id = undefined;
+        }
+
+        router.get(route('teacher.evaluation-results.index'), nextFilters, {
             preserveState: true,
         });
     };

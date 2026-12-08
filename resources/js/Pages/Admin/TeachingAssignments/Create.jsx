@@ -20,7 +20,7 @@ export default function Create({
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('teaching-assignments.store'));
+        post(route('admin.teaching-assignments.store'));
     };
 
     return (
@@ -40,28 +40,28 @@ export default function Create({
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                             Data master belum lengkap. Pastikan sudah ada data{' '}
                             <Link
-                                href={route('teachers.index')}
+                                href={route('admin.teachers.index')}
                                 className="font-semibold underline"
                             >
                                 guru
                             </Link>
                             ,{' '}
                             <Link
-                                href={route('subjects.index')}
+                                href={route('admin.subjects.index')}
                                 className="font-semibold underline"
                             >
                                 mata pelajaran
                             </Link>
                             , kelas,{' '}
                             <Link
-                                href={route('academic-years.index')}
+                                href={route('admin.academic-years.index')}
                                 className="font-semibold underline"
                             >
                                 tahun akademik
                             </Link>
                             , dan{' '}
                             <Link
-                                href={route('semesters.index')}
+                                href={route('admin.semesters.index')}
                                 className="font-semibold underline"
                             >
                                 semester
@@ -80,7 +80,7 @@ export default function Create({
                             academicYears={academicYears}
                             semesters={semesters}
                             submitLabel="Simpan"
-                            cancelHref={route('teaching-assignments.index')}
+                            cancelHref={route('admin.teaching-assignments.index')}
                             onSubmit={submit}
                         />
                     )}

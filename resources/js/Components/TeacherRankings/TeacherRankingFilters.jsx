@@ -18,18 +18,6 @@ export default function TeacherRankingFilters({
     search,
     rankingType,
 }) {
-    const filteredSemesters = useMemo(() => {
-        if (!filters.academic_year_id) {
-            return semesters;
-        }
-
-        return semesters.filter(
-            (semester) =>
-                String(semester.academic_year_id) ===
-                String(filters.academic_year_id),
-        );
-    }, [filters.academic_year_id, semesters]);
-
     const [formState, setFormState] = useState({
         search: search || '',
         academic_year_id: filters.academic_year_id || '',
@@ -39,6 +27,18 @@ export default function TeacherRankingFilters({
         subject_id: filters.subject_id || '',
         subject_category_id: filters.subject_category_id || '',
     });
+
+    const filteredSemesters = useMemo(() => {
+        if (!formState.academic_year_id) {
+            return semesters;
+        }
+
+        return semesters.filter(
+            (semester) =>
+                String(semester.academic_year_id) ===
+                String(formState.academic_year_id),
+        );
+    }, [formState.academic_year_id, semesters]);
 
     const buildQueryParams = (overrides = {}) => {
         const state = { ...formState, ...overrides };
@@ -58,7 +58,7 @@ export default function TeacherRankingFilters({
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        router.get(route('teacher-rankings.index'), buildQueryParams(), {
+        router.get(route('admin.teacher-rankings.index'), buildQueryParams(), {
             preserveState: true,
             replace: true,
         });
@@ -76,7 +76,7 @@ export default function TeacherRankingFilters({
         });
 
         router.get(
-            route('teacher-rankings.index'),
+            route('admin.teacher-rankings.index'),
             { ranking_type: rankingType || undefined },
             { preserveState: true, replace: true },
         );

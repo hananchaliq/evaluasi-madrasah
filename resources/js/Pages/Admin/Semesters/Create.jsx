@@ -16,7 +16,7 @@ export default function Create({ academicYears }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('semesters.store'));
+        post(route('admin.semesters.store'));
     };
 
     return (
@@ -35,7 +35,7 @@ export default function Create({ academicYears }) {
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                             Belum ada tahun akademik. Silakan{' '}
                             <Link
-                                href={route('academic-years.create')}
+                                href={route('admin.academic-years.create')}
                                 className="font-semibold underline"
                             >
                                 tambah tahun akademik
@@ -117,7 +117,7 @@ export default function Create({ academicYears }) {
                             </div>
 
                             <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                                <Link href={route('semesters.index')}>
+                                <Link href={route('admin.semesters.index')}>
                                     <SecondaryButton type="button">
                                         Batal
                                     </SecondaryButton>

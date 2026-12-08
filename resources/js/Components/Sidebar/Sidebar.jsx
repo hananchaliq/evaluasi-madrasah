@@ -1,5 +1,10 @@
 import ApplicationLogo from "@/Components/ApplicationLogo";
-import { adminNavigation, studentNavigation, teacherNavigation } from "@/config/navigation";
+import LembagaLogo from "@/Components/LembagaLogo";
+import {
+    adminNavigation,
+    studentNavigation,
+    teacherNavigation,
+} from "@/config/navigation";
 import { Link, usePage } from "@inertiajs/react";
 import { HiOutlineXMark } from "react-icons/hi2";
 import SidebarNavGroup from "./SidebarNavGroup";
@@ -8,9 +13,12 @@ export default function Sidebar({ isOpen, onClose }) {
     const { auth } = usePage().props;
     const userRole = auth.user.role;
 
-    const navigation = userRole === 'admin' 
-        ? adminNavigation 
-        : (userRole === 'teacher' ? teacherNavigation : studentNavigation);
+    const navigation =
+        userRole === "admin"
+            ? adminNavigation
+            : userRole === "teacher"
+              ? teacherNavigation
+              : studentNavigation;
 
     const sidebarContent = (
         <div className="flex h-full flex-col">
@@ -20,13 +28,16 @@ export default function Sidebar({ isOpen, onClose }) {
                     className="flex items-center gap-3"
                     onClick={onClose}
                 >
-                    <ApplicationLogo className="h-8 w-auto fill-current text-emerald-400" />
-                    <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-white">
+                    <div className="flex items-center gap-2">
+                        <ApplicationLogo className="h-10 w-auto fill-current text-emerald-400" />
+                        <LembagaLogo className="h-10 w-auto fill-current text-emerald-400" />
+                    </div>
+                    <div className="min-w-0 flex flex-col -space-y-0.5">
+                        <p className="truncate text-xs font-semibold text-emerald-500 uppercase tracking-wider leading-none">
                             Sistem Evaluasi
                         </p>
-                        <p className="truncate text-xs text-slate-400">
-                            MAKN Ende
+                        <p className="truncate text-lg font-bold text-white tracking-tight leading-tight mt-0.5">
+                            MAKN ENDE
                         </p>
                     </div>
                 </Link>

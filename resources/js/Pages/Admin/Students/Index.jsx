@@ -14,6 +14,7 @@ import {
     HiOutlinePencilSquare,
     HiOutlinePlus,
     HiOutlineTrash,
+    HiOutlineArrowUpTray, // Tambahkan import icon upload excel
 } from "react-icons/hi2";
 
 export default function Index({ students, kelasList, filters }) {
@@ -77,16 +78,27 @@ export default function Index({ students, kelasList, filters }) {
                             Kelola data dan akun akses siswa madrasah.
                         </p>
                     </div>
-                    <Link
-                        href={route("admin.students.create")}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                    >
-                        <HiOutlinePlus className="h-4 w-4" />
-                        Tambah Siswa
-                    </Link>
+
+                    {/* Pembungkus tombol agar sejajar rapi saat responsif */}
+                    <div className="flex gap-2">
+                        <Link
+                            href={route("admin.imports.show", "students")}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                        >
+                            <HiOutlineArrowUpTray className="h-4 w-4" />
+                            Import Excel
+                        </Link>
+
+                        <Link
+                            href={route("admin.students.create")}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                            <HiOutlinePlus className="h-4 w-4" />
+                            Tambah Siswa
+                        </Link>
+                    </div>
                 </div>
 
-                {/* Bagian form pencarian tetap sama */}
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                     <form
                         onSubmit={handleSearch}
@@ -198,7 +210,6 @@ export default function Index({ students, kelasList, filters }) {
                                             <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-800">
                                                 {student.nama}
                                             </td>
-                                            {/* TAMBAHAN: Kolom menampilkan Email User */}
                                             <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
                                                 {student.user?.email ? (
                                                     <span className="text-slate-700 font-mono text-xs">
@@ -262,7 +273,6 @@ export default function Index({ students, kelasList, filters }) {
                 </div>
             </div>
 
-            {/* Modal konfirmasi hapus tetap sama */}
             <Modal
                 show={showDeleteModal}
                 onClose={closeDeleteModal}

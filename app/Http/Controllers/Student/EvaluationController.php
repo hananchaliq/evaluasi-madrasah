@@ -108,6 +108,12 @@ class EvaluationController extends Controller
             ->with('error', 'Tidak ada periode evaluasi aktif.');
       }
 
+      if (!$this->studentEvaluationService->isTeacherAssigned($student, $teacher, $activePeriod)) {
+         return redirect()
+            ->route('student.dashboard')
+            ->with('error', 'Guru tidak terdaftar sebagai pengajar Anda pada periode ini.');
+      }
+
       $evaluation = $this->studentEvaluationService->findOrCreateDraft($student, $teacher, $activePeriod);
 
       return $this->processSave($request, $evaluation, $activePeriod);

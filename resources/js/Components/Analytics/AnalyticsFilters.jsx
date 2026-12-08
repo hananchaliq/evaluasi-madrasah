@@ -18,18 +18,6 @@ export default function AnalyticsFilters({
     search,
     groupBy,
 }) {
-    const filteredSemesters = useMemo(() => {
-        if (!filters.academic_year_id) {
-            return semesters;
-        }
-
-        return semesters.filter(
-            (semester) =>
-                String(semester.academic_year_id) ===
-                String(filters.academic_year_id),
-        );
-    }, [filters.academic_year_id, semesters]);
-
     const [formState, setFormState] = useState({
         search: search || '',
         academic_year_id: filters.academic_year_id || '',
@@ -39,6 +27,18 @@ export default function AnalyticsFilters({
         subject_id: filters.subject_id || '',
         subject_category_id: filters.subject_category_id || '',
     });
+
+    const filteredSemesters = useMemo(() => {
+        if (!formState.academic_year_id) {
+            return semesters;
+        }
+
+        return semesters.filter(
+            (semester) =>
+                String(semester.academic_year_id) ===
+                String(formState.academic_year_id),
+        );
+    }, [formState.academic_year_id, semesters]);
 
     const buildQueryParams = (overrides = {}) => {
         const state = { ...formState, ...overrides };
@@ -58,7 +58,7 @@ export default function AnalyticsFilters({
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        router.get(route('analytics.index'), buildQueryParams(), {
+        router.get(route('admin.analytics.index'), buildQueryParams(), {
             preserveState: true,
             replace: true,
         });
@@ -75,7 +75,7 @@ export default function AnalyticsFilters({
             subject_category_id: '',
         });
 
-        router.get(route('analytics.index'), {}, {
+        router.get(route('admin.analytics.index'), {}, {
             preserveState: true,
             replace: true,
         });

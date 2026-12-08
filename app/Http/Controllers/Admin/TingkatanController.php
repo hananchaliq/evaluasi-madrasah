@@ -81,6 +81,12 @@ class TingkatanController extends Controller
      */
     public function destroy(Tingkatan $tingkatan): RedirectResponse
     {
+        if ($tingkatan->kelas()->exists() || $tingkatan->subjectLevels()->exists()) {
+            return redirect()
+                ->route('admin.tingkatans.index')
+                ->with('error', 'Tingkatan tidak dapat dihapus karena masih memiliki data terkait.');
+        }
+
         $tingkatan->delete();
 
         return redirect()

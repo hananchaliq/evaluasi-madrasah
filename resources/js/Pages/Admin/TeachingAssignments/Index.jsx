@@ -1,20 +1,21 @@
-import DangerButton from '@/Components/DangerButton';
-import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
-import Pagination from '@/Components/Pagination';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
-import AdminLayout from '@/Layouts/AdminLayout';
-import { formatKelasLabel } from '@/utils/kelas';
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import DangerButton from "@/Components/DangerButton";
+import InputLabel from "@/Components/InputLabel";
+import Modal from "@/Components/Modal";
+import Pagination from "@/Components/Pagination";
+import PrimaryButton from "@/Components/PrimaryButton";
+import SecondaryButton from "@/Components/SecondaryButton";
+import TextInput from "@/Components/TextInput";
+import AdminLayout from "@/Layouts/AdminLayout";
+import { formatKelasLabel } from "@/utils/kelas";
+import { Head, Link, router, useForm } from "@inertiajs/react";
+import { useMemo, useState } from "react";
 import {
     HiOutlineMagnifyingGlass,
     HiOutlinePencilSquare,
     HiOutlinePlus,
     HiOutlineTrash,
-} from 'react-icons/hi2';
+    HiOutlineArrowUpTray,
+} from "react-icons/hi2";
 
 export default function Index({
     assignments,
@@ -28,11 +29,11 @@ export default function Index({
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const searchForm = useForm({
-        search: filters.search || '',
-        academic_year_id: filters.academic_year_id || '',
-        semester_id: filters.semester_id || '',
-        teacher_id: filters.teacher_id || '',
-        kelas_id: filters.kelas_id || '',
+        search: filters.search || "",
+        academic_year_id: filters.academic_year_id || "",
+        semester_id: filters.semester_id || "",
+        teacher_id: filters.teacher_id || "",
+        kelas_id: filters.kelas_id || "",
     });
 
     const deleteForm = useForm({});
@@ -53,11 +54,10 @@ export default function Index({
         e.preventDefault();
 
         router.get(
-            route('admin.teaching-assignments.index'),
+            route("admin.teaching-assignments.index"),
             {
                 search: searchForm.data.search || undefined,
-                academic_year_id:
-                    searchForm.data.academic_year_id || undefined,
+                academic_year_id: searchForm.data.academic_year_id || undefined,
                 semester_id: searchForm.data.semester_id || undefined,
                 teacher_id: searchForm.data.teacher_id || undefined,
                 kelas_id: searchForm.data.kelas_id || undefined,
@@ -68,14 +68,14 @@ export default function Index({
 
     const handleResetSearch = () => {
         searchForm.setData({
-            search: '',
-            academic_year_id: '',
-            semester_id: '',
-            teacher_id: '',
-            kelas_id: '',
+            search: "",
+            academic_year_id: "",
+            semester_id: "",
+            teacher_id: "",
+            kelas_id: "",
         });
         router.get(
-            route('admin.teaching-assignments.index'),
+            route("admin.teaching-assignments.index"),
             {},
             { preserveState: true, replace: true },
         );
@@ -85,7 +85,7 @@ export default function Index({
         searchForm.setData({
             ...searchForm.data,
             academic_year_id: value,
-            semester_id: '',
+            semester_id: "",
         });
     };
 
@@ -105,10 +105,12 @@ export default function Index({
         }
 
         deleteForm.delete(
-            route('admin.teaching-assignments.destroy', deleteTarget.id),
+            route("admin.teaching-assignments.destroy", deleteTarget.id),
             {
                 preserveScroll: true,
-                onSuccess: () => closeDeleteModal(),
+                onSuccess: () => {
+                    closeDeleteModal();
+                },
             },
         );
     };
@@ -132,13 +134,27 @@ export default function Index({
                             kelas, tahun akademik, dan semester tertentu.
                         </p>
                     </div>
-                    <Link
-                        href={route('admin.teaching-assignments.create')}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                    >
-                        <HiOutlinePlus className="h-4 w-4" />
-                        Tambah Penugasan
-                    </Link>
+
+                    <div className="flex gap-2">
+                        <Link
+                            href={route(
+                                "admin.imports.show",
+                                "teaching-assignments",
+                            )}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                        >
+                            <HiOutlineArrowUpTray className="h-4 w-4" />
+                            Import Excel
+                        </Link>
+
+                        <Link
+                            href={route("admin.teaching-assignments.create")}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                            <HiOutlinePlus className="h-4 w-4" />
+                            Tambah Penugasan
+                        </Link>
+                    </div>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
@@ -152,7 +168,7 @@ export default function Index({
                                     value={searchForm.data.search}
                                     onChange={(e) =>
                                         searchForm.setData(
-                                            'search',
+                                            "search",
                                             e.target.value,
                                         )
                                     }
@@ -173,7 +189,7 @@ export default function Index({
                                     value={searchForm.data.teacher_id}
                                     onChange={(e) =>
                                         searchForm.setData(
-                                            'teacher_id',
+                                            "teacher_id",
                                             e.target.value,
                                         )
                                     }
@@ -201,7 +217,7 @@ export default function Index({
                                     value={searchForm.data.kelas_id}
                                     onChange={(e) =>
                                         searchForm.setData(
-                                            'kelas_id',
+                                            "kelas_id",
                                             e.target.value,
                                         )
                                     }
@@ -250,7 +266,7 @@ export default function Index({
                                     value={searchForm.data.semester_id}
                                     onChange={(e) =>
                                         searchForm.setData(
-                                            'semester_id',
+                                            "semester_id",
                                             e.target.value,
                                         )
                                     }
@@ -323,68 +339,73 @@ export default function Index({
                                             className="px-6 py-10 text-center text-sm text-slate-500"
                                         >
                                             {hasActiveFilters
-                                                ? 'Tidak ada penugasan yang sesuai dengan filter.'
-                                                : 'Belum ada data penugasan mengajar.'}
+                                                ? "Tidak ada penugasan yang sesuai dengan filter."
+                                                : "Belum ada data penugasan mengajar."}
                                         </td>
                                     </tr>
                                 ) : (
-                                    assignments.data.map((assignment, index) => (
-                                        <tr
-                                            key={assignment.id}
-                                            className="hover:bg-slate-50"
-                                        >
-                                            <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
-                                                {(assignments.from ?? 1) + index}
-                                            </td>
-                                            <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-slate-800">
-                                                {assignment.teacher?.nama ?? '—'}
-                                            </td>
-                                            <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-800">
-                                                {assignment.subject?.nama ?? '—'}
-                                            </td>
-                                            <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
-                                                {assignment.kelas
-                                                    ? formatKelasLabel(
-                                                          assignment.kelas,
-                                                      )
-                                                    : '—'}
-                                            </td>
-                                            <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
-                                                {assignment.academic_year
-                                                    ?.nama ?? '—'}
-                                            </td>
-                                            <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
-                                                {assignment.semester?.nama ??
-                                                    '—'}
-                                            </td>
-                                            <td className="whitespace-nowrap px-6 py-4 text-end text-sm">
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <Link
-                                                        href={route(
-                                                            'admin.teaching-assignments.edit',
-                                                            assignment.id,
-                                                        )}
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                                                    >
-                                                        <HiOutlinePencilSquare className="h-4 w-4" />
-                                                        Ubah
-                                                    </Link>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            openDeleteModal(
-                                                                assignment,
-                                                            )
-                                                        }
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                                                    >
-                                                        <HiOutlineTrash className="h-4 w-4" />
-                                                        Hapus
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
+                                    assignments.data.map(
+                                        (assignment, index) => (
+                                            <tr
+                                                key={assignment.id}
+                                                className="hover:bg-slate-50"
+                                            >
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                                                    {(assignments.from ?? 1) +
+                                                        index}
+                                                </td>
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-slate-800">
+                                                    {assignment.teacher?.nama ??
+                                                        "—"}
+                                                </td>
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-800">
+                                                    {assignment.subject?.nama ??
+                                                        "—"}
+                                                </td>
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                                                    {assignment.kelas
+                                                        ? formatKelasLabel(
+                                                              assignment.kelas,
+                                                          )
+                                                        : "—"}
+                                                </td>
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                                                    {assignment.academic_year
+                                                        ?.nama ?? "—"}
+                                                </td>
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                                                    {assignment.semester
+                                                        ?.nama ?? "—"}
+                                                </td>
+                                                <td className="whitespace-nowrap px-6 py-4 text-end text-sm">
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <Link
+                                                            href={route(
+                                                                "admin.teaching-assignments.edit",
+                                                                assignment.id,
+                                                            )}
+                                                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                                                        >
+                                                            <HiOutlinePencilSquare className="h-4 w-4" />{" "}
+                                                            Ubah
+                                                        </Link>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                openDeleteModal(
+                                                                    assignment,
+                                                                )
+                                                            }
+                                                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                                                        >
+                                                            <HiOutlineTrash className="h-4 w-4" />{" "}
+                                                            Hapus
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ),
+                                    )
                                 )}
                             </tbody>
                         </table>
@@ -408,19 +429,19 @@ export default function Index({
                         Hapus Penugasan Mengajar
                     </h3>
                     <p className="mt-2 text-sm text-slate-600">
-                        Apakah Anda yakin ingin menghapus penugasan{' '}
+                        Apakah Anda yakin ingin menghapus penugasan{" "}
                         <span className="font-semibold text-slate-800">
                             {deleteTarget?.teacher?.nama}
-                        </span>{' '}
-                        mengajar{' '}
+                        </span>{" "}
+                        mengajar{" "}
                         <span className="font-semibold text-slate-800">
                             {deleteTarget?.subject?.nama}
-                        </span>{' '}
-                        di kelas{' '}
+                        </span>{" "}
+                        di kelas{" "}
                         <span className="font-semibold text-slate-800">
                             {deleteTarget?.kelas
                                 ? formatKelasLabel(deleteTarget.kelas)
-                                : '—'}
+                                : "—"}
                         </span>
                         ?
                         <span className="mt-2 block">

@@ -36,7 +36,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 {/* Header Brand */}
                 <div className="h-16 flex items-center px-6 border-b border-slate-800 gap-3 shrink-0">
                     <Link href="/">
-                        <ApplicationLogo className="block h-8 w-auto fill-current text-white" />
+                        <ApplicationLogo className="block h-16 w-auto fill-current text-white" />
                     </Link>
                     <div className="flex flex-col">
                         <span className="text-sm font-bold text-white tracking-wide leading-none">
@@ -118,9 +118,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Evaluasi
                                 </div>
                                 <Link
-                                    href={route("teacher.dashboard")}
+                                    href={route("teacher.evaluation-results.index")}
                                     className={getMenuClass(
-                                        route().current("teacher.results.*"),
+                                        route().current("teacher.evaluation-results.*"),
                                     )}
                                 >
                                     <HiOutlineClipboardDocumentCheck className="h-5 w-5 shrink-0" />
@@ -141,9 +141,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Utama
                                 </div>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.dashboard")}
                                     className={getMenuClass(
-                                        route().current("dashboard"),
+                                        route().current("admin.dashboard"),
                                     )}
                                 >
                                     <HiOutlineHome className="h-5 w-5 shrink-0" />
@@ -157,25 +157,25 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Evaluasi
                                 </div>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.evaluation-monitoring.index")}
                                     className={getMenuClass(
-                                        route().current("admin.monitoring.*"),
+                                        route().current("admin.evaluation-monitoring.*"),
                                     )}
                                 >
                                     <HiOutlineSquares2X2 className="h-5 w-5 shrink-0" />
                                     <span>Pemantauan Evaluasi</span>
                                 </Link>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.teaching-assignments.index")}
                                     className={getMenuClass(
-                                        route().current("admin.assignments.*"),
+                                        route().current("admin.teaching-assignments.*"),
                                     )}
                                 >
                                     <HiOutlineClipboardDocumentCheck className="h-5 w-5 shrink-0" />
                                     <span>Penugasan Mengajar</span>
                                 </Link>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.questions.index")}
                                     className={getMenuClass(
                                         route().current("admin.questions.*"),
                                     )}
@@ -184,9 +184,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                     <span>Pertanyaan Evaluasi</span>
                                 </Link>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.evaluation-periods.index")}
                                     className={getMenuClass(
-                                        route().current("admin.periods.*"),
+                                        route().current("admin.evaluation-periods.*"),
                                     )}
                                 >
                                     <HiOutlineCalendarDays className="h-5 w-5 shrink-0" />
@@ -200,25 +200,25 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Data Master
                                 </div>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.tingkatans.index")}
                                     className={getMenuClass(
-                                        route().current("admin.levels.*"),
+                                        route().current("admin.tingkatans.*"),
                                     )}
                                 >
                                     <HiOutlineSquares2X2 className="h-5 w-5 shrink-0" />
                                     <span>Tingkatan</span>
                                 </Link>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.kelas.index")}
                                     className={getMenuClass(
-                                        route().current("admin.classes.*"),
+                                        route().current("admin.kelas.*"),
                                     )}
                                 >
                                     <HiOutlineAcademicCap className="h-5 w-5 shrink-0" />
                                     <span>Kelas</span>
                                 </Link>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.subjects.index")}
                                     className={getMenuClass(
                                         route().current("admin.subjects.*"),
                                     )}
@@ -227,7 +227,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     <span>Mata Pelajaran</span>
                                 </Link>
                                 <Link
-                                    href={route("dashboard")}
+                                    href={route("admin.teachers.index")}
                                     className={getMenuClass(
                                         route().current("admin.teachers.*"),
                                     )}

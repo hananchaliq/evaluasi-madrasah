@@ -54,37 +54,61 @@ class EvaluationMonitoringController extends Controller
          })
          ->count();
 
-      $totalExpected = DB::table('teaching_assignments')
-         ->join('students', 'students.kelas_id', '=', 'teaching_assignments.kelas_id')
-         ->where('teaching_assignments.academic_year_id', $selectedAcademicYearId)
-         ->where('teaching_assignments.semester_id', $selectedSemesterId)
+      $uniqueTeachersByKelas = DB::table('teaching_assignments')
+         ->select('kelas_id', DB::raw('COUNT(DISTINCT teacher_id) as teacher_count'))
+         ->where('academic_year_id', $selectedAcademicYearId)
+         ->where('semester_id', $selectedSemesterId)
          ->when($selectedKelasId, function ($query) use ($selectedKelasId) {
-            return $query->where('teaching_assignments.kelas_id', $selectedKelasId);
+            return $query->where('kelas_id', $selectedKelasId);
          })
-         ->count();
+         ->groupBy('kelas_id')
+         ->pluck('teacher_count', 'kelas_id');
+
+      $studentsCountByKelas = Student::query()
+         ->whereNotNull('kelas_id')
+         ->when($selectedKelasId, fn($q) => $q->where('kelas_id', $selectedKelasId))
+         ->select('kelas_id', DB::raw('COUNT(*) as student_count'))
+         ->groupBy('kelas_id')
+         ->pluck('student_count', 'kelas_id');
+
+      $totalExpected = 0;
+      foreach ($uniqueTeachersByKelas as $kelasId => $teacherCount) {
+         $totalExpected += (int) $teacherCount * (int) ($studentsCountByKelas[$kelasId] ?? 0);
+      }
 
       $completionPercentage = $totalExpected > 0 ? round(($filteredEvaluationsCount / $totalExpected) * 100, 2) : 0;
 
-      // Progress by Class (Kiri)
+      // Progress by Class (Kiri) — pre-aggregated without N+1 queries
+      $allUniqueTeachersByKelas = DB::table('teaching_assignments')
+         ->select('kelas_id', DB::raw('COUNT(DISTINCT teacher_id) as teacher_count'))
+         ->where('academic_year_id', $selectedAcademicYearId)
+         ->where('semester_id', $selectedSemesterId)
+         ->groupBy('kelas_id')
+         ->pluck('teacher_count', 'kelas_id');
+
+      $allStudentsCountByKelas = Student::query()
+         ->whereNotNull('kelas_id')
+         ->select('kelas_id', DB::raw('COUNT(*) as student_count'))
+         ->groupBy('kelas_id')
+         ->pluck('student_count', 'kelas_id');
+
+      $submittedByKelas = DB::table('evaluations')
+         ->join('students', 'students.id', '=', 'evaluations.student_id')
+         ->where('evaluations.academic_year_id', $selectedAcademicYearId)
+         ->where('evaluations.semester_id', $selectedSemesterId)
+         ->when($selectedStatus, fn($q) => $q->where('evaluations.status', $selectedStatus))
+         ->whereNotNull('students.kelas_id')
+         ->select('students.kelas_id', DB::raw('COUNT(*) as eval_count'))
+         ->groupBy('students.kelas_id')
+         ->pluck('eval_count', 'kelas_id');
+
       $classProgress = Kelas::with(['tingkatan'])
          ->get()
-         ->map(function ($kelas) use ($selectedAcademicYearId, $selectedSemesterId, $selectedStatus) {
-            $studentsInClass = Student::where('kelas_id', $kelas->id)->count();
-
-            $expectedInClass = DB::table('teaching_assignments')
-               ->join('students', 'students.kelas_id', '=', 'teaching_assignments.kelas_id')
-               ->where('teaching_assignments.kelas_id', $kelas->id)
-               ->where('teaching_assignments.academic_year_id', $selectedAcademicYearId)
-               ->where('teaching_assignments.semester_id', $selectedSemesterId)
-               ->count();
-
-            $submittedInClass = Evaluation::where('academic_year_id', $selectedAcademicYearId)
-               ->where('semester_id', $selectedSemesterId)
-               ->when($selectedStatus, function ($query) use ($selectedStatus) {
-                  return $query->where('status', $selectedStatus);
-               })
-               ->whereIn('student_id', Student::where('kelas_id', $kelas->id)->pluck('id'))
-               ->count();
+         ->map(function ($kelas) use ($allUniqueTeachersByKelas, $allStudentsCountByKelas, $submittedByKelas) {
+            $studentsInClass = (int) ($allStudentsCountByKelas[$kelas->id] ?? 0);
+            $uniqueTeacherCount = (int) ($allUniqueTeachersByKelas[$kelas->id] ?? 0);
+            $expectedInClass = $studentsInClass * $uniqueTeacherCount;
+            $submittedInClass = (int) ($submittedByKelas[$kelas->id] ?? 0);
 
             return [
                'id' => $kelas->id,
@@ -113,7 +137,7 @@ class EvaluationMonitoringController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-         $totalQuestions = DB::table('questions')->count();
+         $totalQuestions = DB::table('questions')->where('is_active', true)->count();
 
          $tableData = $paginatedDrafts->through(function ($evaluation) use ($totalQuestions, $selectedAcademicYearId, $selectedSemesterId) {
             $answeredCount = DB::table('evaluation_answers')
@@ -139,14 +163,27 @@ class EvaluationMonitoringController extends Controller
             ];
          });
       } else {
-         // JIKA SUBMITTED: Kembali ke format guru semula
-         $paginatedTeachers = Teacher::orderBy('nama', 'asc')->paginate(15)->withQueryString();
+         // JIKA SUBMITTED: Kembali ke format guru semula (menghormati filter kelas bila dipilih)
+         $paginatedTeachers = Teacher::query()
+            ->when($selectedKelasId, function ($query) use ($selectedKelasId, $selectedAcademicYearId, $selectedSemesterId) {
+               $query->whereHas('teachingAssignments', function ($ta) use ($selectedKelasId, $selectedAcademicYearId, $selectedSemesterId) {
+                  $ta->where('kelas_id', $selectedKelasId)
+                     ->where('academic_year_id', $selectedAcademicYearId)
+                     ->where('semester_id', $selectedSemesterId);
+               });
+            })
+            ->orderBy('nama', 'asc')
+            ->paginate(15)
+            ->withQueryString();
 
-         $tableData = $paginatedTeachers->through(function ($teacher) use ($selectedAcademicYearId, $selectedSemesterId) {
+         $tableData = $paginatedTeachers->through(function ($teacher) use ($selectedAcademicYearId, $selectedSemesterId, $selectedKelasId) {
             $evaluations = Evaluation::where('teacher_id', $teacher->id)
                ->where('academic_year_id', $selectedAcademicYearId)
                ->where('semester_id', $selectedSemesterId)
-               ->where('status', Evaluation::STATUS_SUBMITTED);
+               ->where('status', Evaluation::STATUS_SUBMITTED)
+               ->when($selectedKelasId, function ($query) use ($selectedKelasId) {
+                  return $query->whereHas('student', fn($s) => $s->where('kelas_id', $selectedKelasId));
+               });
 
             $avgScore = $evaluations->avg('average_score');
             $count = $evaluations->count();
@@ -156,6 +193,7 @@ class EvaluationMonitoringController extends Controller
                ->where('teacher_id', $teacher->id)
                ->where('academic_year_id', $selectedAcademicYearId)
                ->where('semester_id', $selectedSemesterId)
+               ->when($selectedKelasId, fn($q) => $q->where('kelas_id', $selectedKelasId))
                ->pluck('subjects.nama')
                ->unique()
                ->values();
@@ -216,33 +254,36 @@ class EvaluationMonitoringController extends Controller
       ];
 
       foreach ($evaluations as $eval) {
-         $rounded = round($eval->average_score);
+         if ($eval->average_score === null) {
+            continue;
+         }
+
+         $rounded = (int) round((float) $eval->average_score);
          if (isset($distribution[$rounded])) {
             $distribution[$rounded]++;
          }
       }
 
       // --- HITUNG TINGKAT RESPONS DINAMIS UNTUK DETAIL GURU ---
-      // Ambil total siswa yang seharusnya mengisi kuesioner guru ini berdasarkan plotting mengajar
-      $totalExpectedStudents = DB::table('teaching_assignments')
+      $totalExpectedStudents = (int) DB::table('teaching_assignments')
          ->join('students', 'students.kelas_id', '=', 'teaching_assignments.kelas_id')
          ->where('teaching_assignments.teacher_id', $teacher->id)
          ->where('teaching_assignments.academic_year_id', $selectedAcademicYearId)
          ->where('teaching_assignments.semester_id', $selectedSemesterId)
-         ->count();
+         ->count(DB::raw('DISTINCT students.id'));
 
       $totalResponses = $evaluations->count();
 
-      // Rumus Persentase Tingkat Respons
       $responseRate = $totalExpectedStudents > 0
          ? round(($totalResponses / $totalExpectedStudents) * 100, 2)
          : 0;
 
       if ($responseRate > 100) {
-         $responseRate = 100; // Amankan batas max jika ada redundansi data siswa
+         $responseRate = 100;
       }
       // -------------------------------------------------------
 
+      // --- PERBAIKAN QUERY: SEBARAN POIN NILAI KUESIONER (STS - SS) ---
       $questionStats = DB::table('evaluation_answers')
          ->join('evaluations', 'evaluations.id', '=', 'evaluation_answers.evaluation_id')
          ->join('questions', 'questions.id', '=', 'evaluation_answers.question_id')
@@ -252,18 +293,41 @@ class EvaluationMonitoringController extends Controller
          ->when($selectedStatus, function ($query) use ($selectedStatus) {
             return $query->where('evaluations.status', $selectedStatus);
          })
-         ->select('questions.id', 'questions.pertanyaan', DB::raw('AVG(evaluation_answers.score) as avg_score'), DB::raw('COUNT(*) as total'))
+         ->select(
+            'questions.id',
+            'questions.pertanyaan',
+            DB::raw('AVG(evaluation_answers.score) as avg_score'),
+            DB::raw('COUNT(*) as total'),
+            // Tambahkan conditional sum untuk tracking sebaran poin 1-5 siswa
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 1 THEN 1 ELSE 0 END) as skor_1'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 2 THEN 1 ELSE 0 END) as skor_2'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 3 THEN 1 ELSE 0 END) as skor_3'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 4 THEN 1 ELSE 0 END) as skor_4'),
+            DB::raw('SUM(CASE WHEN evaluation_answers.score = 5 THEN 1 ELSE 0 END) as skor_5')
+         )
          ->groupBy('questions.id', 'questions.pertanyaan')
-         ->get();
+         ->orderBy('questions.id')
+         ->get()
+         ->map(fn($q) => [
+            'id' => (int) $q->id,
+            'pertanyaan' => $q->pertanyaan,
+            'avg_score' => $q->avg_score !== null ? round((float) $q->avg_score, 2) : 0.0,
+            'total' => (int) $q->total,
+            'skor_1' => (int) $q->skor_1,
+            'skor_2' => (int) $q->skor_2,
+            'skor_3' => (int) $q->skor_3,
+            'skor_4' => (int) $q->skor_4,
+            'skor_5' => (int) $q->skor_5,
+         ]);
 
       return Inertia::render('Admin/EvaluationMonitoring/TeacherDetail', [
          'teacher' => $teacher,
          'stats' => [
             'average_score' => $evaluations->avg('average_score') ? round($evaluations->avg('average_score'), 2) : 0,
             'total_responses' => $totalResponses,
-            'response_rate' => $responseRate, // <-- SEKARANG DIKIRIM KE FRONTEND!
+            'response_rate' => $responseRate,
             'distribution' => $distribution,
-            'questions' => $questionStats,
+            'questions' => $questionStats, // Data bermutasi otomatis ke frontend membawa skor_1 s/d skor_5
          ],
          'filters' => [
             'academic_year_id' => (int) $selectedAcademicYearId,

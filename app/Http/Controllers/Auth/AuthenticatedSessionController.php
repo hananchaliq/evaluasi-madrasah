@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,9 @@ use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
+   public function __construct(
+      private readonly AuditLogService $auditLogService,
+   ) {}
    /**
     * Display the login view.
     */
@@ -49,8 +53,9 @@ class AuthenticatedSessionController extends Controller
          ]);
       }
 
-      // 4. Jika lolos validasi role, regenerasi session
+      // 4. Jika lolos validasi role, regenerasi session & catat audit log
       $request->session()->regenerate();
+      $this->auditLogService->logLogin($user, $request);
 
       // 5. Redirect dinamis ke dashboard masing-masing sesuai role
       if ($user->role === 'admin') {
@@ -63,13 +68,17 @@ class AuthenticatedSessionController extends Controller
 
       // Default fallback jika tidak masuk kondisi di atas
       return redirect()->intended(route('dashboard', absolute: false));
-   } // <--- KURUNG KURAWAL INI TADI HILANG/KURANG, BREE
+   }
 
    /**
     * Destroy an authenticated session.
     */
    public function destroy(Request $request): RedirectResponse
    {
+      if ($user = $request->user()) {
+         $this->auditLogService->logLogout($user, $request);
+      }
+
       Auth::guard('web')->logout();
 
       $request->session()->invalidate();

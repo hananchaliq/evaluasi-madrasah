@@ -25,11 +25,7 @@ class StudentEvaluationController extends Controller
    }
    public function create(Request $request, Teacher $teacher)
    {
-      dd(
-         auth()->id(),
-         $request->user(),
-         $request->user()->student
-      );
+      return Redirect::route('student.evaluations.create', $teacher);
    }
 
    /**
@@ -44,13 +40,6 @@ class StudentEvaluationController extends Controller
       ]);
 
       $student = $request->user()->student;
-
-      if (!$student) {
-         $student = \App\Models\Student::find(
-            session('selected_student_id')
-         );
-      }
-      dd($student);
 
       if (!$student) {
          abort(403, 'Siswa tidak ditemukan.');

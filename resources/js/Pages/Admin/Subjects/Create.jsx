@@ -14,7 +14,7 @@ export default function Create({ subjectCategories }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('subjects.store'));
+        post(route('admin.subjects.store'));
     };
 
     return (
@@ -34,7 +34,7 @@ export default function Create({ subjectCategories }) {
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                             Belum ada kategori mata pelajaran. Silakan{' '}
                             <Link
-                                href={route('subject-categories.create')}
+                                href={route('admin.subject-categories.create')}
                                 className="font-semibold underline"
                             >
                                 tambah kategori
@@ -99,7 +99,7 @@ export default function Create({ subjectCategories }) {
                             </div>
 
                             <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                                <Link href={route('subjects.index')}>
+                                <Link href={route('admin.subjects.index')}>
                                     <SecondaryButton type="button">
                                         Batal
                                     </SecondaryButton>

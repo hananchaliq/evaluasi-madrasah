@@ -16,7 +16,7 @@ export default function Create({ academicYears, semesters }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('evaluation-periods.store'));
+        post(route('admin.evaluation-periods.store'));
     };
 
     return (
@@ -36,7 +36,7 @@ export default function Create({ academicYears, semesters }) {
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                             Belum ada tahun akademik. Silakan{' '}
                             <Link
-                                href={route('academic-years.create')}
+                                href={route('admin.academic-years.create')}
                                 className="font-semibold underline"
                             >
                                 tambah tahun akademik
@@ -47,7 +47,7 @@ export default function Create({ academicYears, semesters }) {
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                             Belum ada semester. Silakan{' '}
                             <Link
-                                href={route('semesters.create')}
+                                href={route('admin.semesters.create')}
                                 className="font-semibold underline"
                             >
                                 tambah semester
@@ -63,7 +63,7 @@ export default function Create({ academicYears, semesters }) {
                             academicYears={academicYears}
                             semesters={semesters}
                             submitLabel="Simpan"
-                            cancelHref={route('evaluation-periods.index')}
+                            cancelHref={route('admin.evaluation-periods.index')}
                             onSubmit={submit}
                         />
                     )}

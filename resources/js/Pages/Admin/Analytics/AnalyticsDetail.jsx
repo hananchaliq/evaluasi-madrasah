@@ -3,7 +3,6 @@ import { Head, Link } from "@inertiajs/react";
 import { formatPercent, formatScore } from "@/utils/formatters";
 import {
     HiOutlineArrowLeft,
-    HiOutlineChartBar,
     HiOutlineStar,
     HiOutlineUser,
     HiOutlineAcademicCap,
@@ -11,7 +10,28 @@ import {
     HiOutlineFolder,
     HiOutlineCalendar,
     HiOutlineClipboardDocumentList,
-} from "react-icons/x-hi2"; // Gunakan library icon andalanmu bre, jika hi2 langsung dari 'react-icons/hi2'
+    HiOutlineChartBar,
+} from "react-icons/hi2";
+
+import { Bar } from "react-chartjs-2";
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend,
+} from "chart.js";
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend,
+);
 
 const groupByLabels = {
     teacher: {
@@ -47,23 +67,43 @@ const groupByLabels = {
 };
 
 export default function AnalyticsDetail({ entity, groupBy, stats }) {
-    // Ambil konfigurasi visual berdasarkan dimensi yang aktif
+    if (!entity || !stats) {
+        return (
+            <AdminLayout title="Detail Analitik Tidak Ditemukan">
+                <Head title="Detail Analitik Tidak Ditemukan" />
+                <div className="flex flex-col items-center justify-center gap-4 min-h-[400px] rounded-xl border border-slate-200 bg-white p-8 text-center">
+                    <p className="text-sm font-medium text-slate-600">
+                        Data analitik untuk entitas ini tidak ditemukan.
+                    </p>
+                    <Link
+                        href={route("admin.analytics.index")}
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                        <HiOutlineArrowLeft className="h-4 w-4" />
+                        Kembali ke Analitik
+                    </Link>
+                </div>
+            </AdminLayout>
+        );
+    }
+
     const config = groupByLabels[groupBy] || {
         label: "Entitas",
         icon: HiOutlineUser,
         subField: "Detail",
     };
     const EntityIcon = config.icon;
+    const totalResponsesGlobal = stats?.total_responses || 1;
 
     return (
         <AdminLayout title={`Detail Analitik ${config.label}: ${entity.name}`}>
             <Head title={`Detail Analitik ${config.label}: ${entity.name}`} />
 
-            <div className="space-y-6">
+            <div className="space-y-6 ">
                 {/* Header Section */}
                 <div className="flex items-center gap-4">
                     <Link
-                        href={route("admin.analytics.index")} // Sesuaikan dengan nama rute halaman analytics-mu
+                        href={route("admin.analytics.index")}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm transition-colors"
                     >
                         <HiOutlineArrowLeft className="h-5 w-5" />
@@ -135,69 +175,205 @@ export default function AnalyticsDetail({ entity, groupBy, stats }) {
                     </div>
                 </div>
 
-                {/* Question Statistics Table */}
-                <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                    <div className="border-b border-slate-200 bg-slate-50/50 px-6 py-4">
-                        <h3 className="font-semibold text-slate-800">
-                            Statistik Indikator / Pertanyaan pada {config.label}{" "}
-                            ini
+                {/* Section Analisis Kuesioner Berbasis Grafik (Menggantikan Element Table) */}
+                <div className="space-y-4">
+                    <div>
+                        <h3 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                            <HiOutlineChartBar className="h-4 w-4 text-slate-500" />
+                            Metrik Sebaran Jawaban per Komponen ({config.label})
                         </h3>
+                        <p className="text-xs text-slate-400 mt-1">
+                            Akumulasi sebaran opsi pilihan instrumen dari
+                            rentang Sangat Tidak Setuju (STS) hingga Sangat
+                            Setuju (SS).
+                        </p>
                     </div>
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-200">
-                            <thead className="bg-slate-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                                        Pertanyaan / Indikator Evaluasi
-                                    </th>
-                                    <th className="px-6 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider w-32">
-                                        Rata-rata Skor
-                                    </th>
-                                    <th className="px-6 py-3 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider w-32">
-                                        Total Data
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-slate-200">
-                                {stats.questions &&
-                                    stats.questions.map((q) => (
-                                        <tr key={q.id}>
-                                            <td className="px-6 py-4 text-sm text-slate-800">
-                                                {q.pertanyaan}
-                                            </td>
-                                            <td className="px-6 py-4 text-center whitespace-nowrap">
-                                                <span
-                                                    className={`inline-flex items-center px-2.5 py-1 rounded-md text-sm font-bold ${
-                                                        q.avg_score >= 4
-                                                            ? "bg-emerald-100 text-emerald-700"
-                                                            : q.avg_score >= 3
-                                                              ? "bg-blue-100 text-blue-700"
-                                                              : "bg-amber-100 text-amber-700"
-                                                    }`}
-                                                >
-                                                    {formatScore(q.avg_score)}
+
+                    {stats.questions && stats.questions.length > 0 ? (
+                        <div className="grid gap-5 md:grid-cols-2">
+                            {stats.questions.map((q, index) => {
+                                const questionResponseRate = (
+                                    ((q?.total || 0) / totalResponsesGlobal) *
+                                    100
+                                ).toFixed(1);
+
+                                const distributionData = [
+                                    q?.skor_1 || 0,
+                                    q?.skor_2 || 0,
+                                    q?.skor_3 || 0,
+                                    q?.skor_4 || 0,
+                                    q?.skor_5 || 0,
+                                ];
+
+                                let badgeColor =
+                                    "bg-emerald-50 text-emerald-700 border-emerald-100";
+                                if (q?.avg_score < 3) {
+                                    badgeColor =
+                                        "bg-rose-50 text-rose-700 border-rose-100";
+                                } else if (q?.avg_score < 4) {
+                                    badgeColor =
+                                        "bg-amber-50 text-amber-700 border-amber-100";
+                                }
+
+                                const localChartData = {
+                                    labels: ["STS", "TS", "N", "S", "SS"],
+                                    datasets: [
+                                        {
+                                            data: distributionData,
+                                            backgroundColor: [
+                                                "#f1f5f9", // STS
+                                                "#cbd5e1", // TS
+                                                "#94a3b8", // N
+                                                "#64748b", // S
+                                                "#334155", // SS
+                                            ],
+                                            hoverBackgroundColor: [
+                                                "#e2e8f0",
+                                                "#b4f4d2",
+                                                "#b4f4d2",
+                                                "#475569",
+                                                "#1e293b",
+                                            ],
+                                            borderWidth: 0,
+                                            borderRadius: 6,
+                                            barPercentage: 0.65,
+                                            categoryPercentage: 0.8,
+                                        },
+                                    ],
+                                };
+
+                                const localChartOptions = {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false },
+                                        tooltip: {
+                                            backgroundColor: "#0f172a",
+                                            titleFont: {
+                                                size: 11,
+                                                weight: "600",
+                                                family: "Inter",
+                                            },
+                                            bodyFont: {
+                                                size: 11,
+                                                family: "Inter",
+                                            },
+                                            padding: 12,
+                                            cornerRadius: 8,
+                                            displayColors: false,
+                                            callbacks: {
+                                                title: (context) =>
+                                                    `Skala Opsi: ${context[0].label}`,
+                                                label: (context) => {
+                                                    const val =
+                                                        context.parsed.y;
+                                                    const pct =
+                                                        q?.total > 0
+                                                            ? (
+                                                                  (val /
+                                                                      q.total) *
+                                                                  100
+                                                              ).toFixed(1)
+                                                            : 0;
+                                                    return [
+                                                        `Respon: ${val} Data`,
+                                                        `Persentase: ${pct}%`,
+                                                    ];
+                                                },
+                                            },
+                                        },
+                                    },
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: {
+                                                precision: 0,
+                                                color: "#94a3b8",
+                                                font: {
+                                                    size: 10,
+                                                    family: "JetBrains Mono, monospace",
+                                                },
+                                            },
+                                            grid: {
+                                                color: "#f8fafc",
+                                                drawBorder: false,
+                                            },
+                                        },
+                                        x: {
+                                            ticks: {
+                                                color: "#64748b",
+                                                font: {
+                                                    size: 10,
+                                                    weight: "600",
+                                                },
+                                            },
+                                            grid: { display: false },
+                                        },
+                                    },
+                                };
+
+                                return (
+                                    <div
+                                        key={q?.id || index}
+                                        className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:border-slate-300"
+                                    >
+                                        <div>
+                                            <div className="flex items-center justify-between gap-4 mb-3">
+                                                <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-50 text-[10px] font-mono font-bold text-slate-500 border border-slate-200/60">
+                                                    Pertanyaan Ke-
+                                                    {String(index + 1).padStart(
+                                                        2,
+                                                        "0",
+                                                    )}
                                                 </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-center text-sm text-slate-600 whitespace-nowrap">
-                                                {q.total}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                {(!stats.questions ||
-                                    stats.questions.length === 0) && (
-                                    <tr>
-                                        <td
-                                            colSpan="3"
-                                            className="px-6 py-10 text-center text-sm text-slate-500"
-                                        >
-                                            Belum ada data respons   kuesioner
-                                            yang terekam pada dimensi ini.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                                                <div
+                                                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border ${badgeColor}`}
+                                                >
+                                                    RATA :{" "}
+                                                    {formatScore(
+                                                        q?.avg_score ?? 0,
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <p className="text-sm font-medium text-slate-700 leading-relaxed mb-6 min-h-[40px]">
+                                                {q?.pertanyaan}
+                                            </p>
+                                        </div>
+
+                                        <div className="pt-4 border-t border-slate-100/80">
+                                            <div className="h-36 w-full">
+                                                <Bar
+                                                    data={localChartData}
+                                                    options={localChartOptions}
+                                                />
+                                            </div>
+                                            <div className="mt-4 flex justify-between items-center text-[11px] font-medium text-slate-400 bg-slate-50/60 px-3 py-2 rounded-xl border border-slate-100">
+                                                <span>
+                                                    Sampel Data:{" "}
+                                                    <strong className="text-slate-600 font-semibold">
+                                                        {q?.total ?? 0} Respon
+                                                    </strong>
+                                                </span>
+                                                <span>
+                                                    Rasio Isi:{" "}
+                                                    <strong className="text-slate-600 font-semibold">
+                                                        {questionResponseRate}%
+                                                    </strong>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
+                            <p className="text-xs text-slate-400">
+                                Belum ada data respons kuesioner yang terekam
+                                pada dimensi ini.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
         </AdminLayout>

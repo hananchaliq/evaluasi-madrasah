@@ -22,10 +22,15 @@ class LogAuditActivity
     {
         $response = $next($request);
 
+        $isSuccessfulMutation = $response->isSuccessful()
+            || ($response->isRedirection()
+                && ! $request->session()->has('errors')
+                && ! $request->session()->has('error'));
+
         if (
             $request->user()
             && in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
-            && $response->isSuccessful()
+            && $isSuccessfulMutation
         ) {
             $this->auditLogService->logFromRequest($request);
         }

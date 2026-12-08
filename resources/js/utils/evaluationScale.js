@@ -1,9 +1,9 @@
 export const evaluationScale = [
-    { score: 1, label: 'STS', description: 'Sangat Tidak Setuju' },
-    { score: 2, label: 'TS', description: 'Tidak Setuju' },
+    { score: 1, label: 'STS', description: 'Sangat Tidak Sesuai' },
+    { score: 2, label: 'TS', description: 'Tidak Sesuai' },
     { score: 3, label: 'N', description: 'Netral' },
-    { score: 4, label: 'S', description: 'Setuju' },
-    { score: 5, label: 'SS', description: 'Sangat Setuju' },
+    { score: 4, label: 'S', description: 'Sesuai' },
+    { score: 5, label: 'SS', description: 'Sangat Sesuai' },
 ];
 
 export const evaluationStatusLabels = {

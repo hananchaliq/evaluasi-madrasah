@@ -23,10 +23,16 @@ class EvaluationResultController extends Controller
         }
 
         $academicYears = AcademicYear::orderByDesc('nama')->get();
-        $selectedAcademicYearId = $request->input('academic_year_id', $academicYears->firstWhere('is_active', true)?->id);
-        
+        $selectedAcademicYearId = $request->input(
+            'academic_year_id',
+            $academicYears->firstWhere('is_active', true)?->id ?? $academicYears->first()?->id,
+        );
+
         $semesters = Semester::where('academic_year_id', $selectedAcademicYearId)->get();
-        $selectedSemesterId = $request->input('semester_id', $semesters->firstWhere('is_active', true)?->id);
+        $selectedSemesterId = $request->input(
+            'semester_id',
+            $semesters->firstWhere('is_active', true)?->id ?? $semesters->first()?->id,
+        );
 
         $evaluations = Evaluation::where('teacher_id', $teacher->id)
             ->where('academic_year_id', $selectedAcademicYearId)
@@ -47,8 +53,8 @@ class EvaluationResultController extends Controller
 
         return Inertia::render('Teacher/EvaluationResults/Index', [
             'filters' => [
-                'academic_year_id' => (int) $selectedAcademicYearId,
-                'semester_id' => (int) $selectedSemesterId,
+                'academic_year_id' => $selectedAcademicYearId ? (int) $selectedAcademicYearId : null,
+                'semester_id' => $selectedSemesterId ? (int) $selectedSemesterId : null,
             ],
             'academicYears' => $academicYears,
             'semesters' => $semesters,
@@ -58,5 +64,16 @@ class EvaluationResultController extends Controller
                 'questions' => $questionStats,
             ]
         ]);
+    }
+
+    public function show(Request $request, Teacher $teacher): Response
+    {
+        $authenticatedTeacher = $request->user()->teacher;
+
+        if (! $authenticatedTeacher || $authenticatedTeacher->id !== $teacher->id) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat hasil evaluasi guru lain.');
+        }
+
+        return $this->index($request);
     }
 }

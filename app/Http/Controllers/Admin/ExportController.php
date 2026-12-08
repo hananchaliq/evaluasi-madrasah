@@ -1,204 +1,289 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Exports\ClassesExport;
 use App\Exports\EvaluationResultsExport;
+use App\Exports\StudentsExport;
 use App\Exports\SubjectsExport;
+use App\Exports\TeachersExport;
 use App\Exports\TeachingAssignmentsExport;
+use App\Http\Controllers\Concerns\HandlesExcelExport;
 use App\Http\Controllers\Controller;
 use App\Models\Evaluation;
 use App\Models\Kelas;
-use App\Models\Subject;
-use App\Models\TeachingAssignment;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Models\Teacher;
-use App\Exports\TeachersExport;
 use App\Models\Student;
-use App\Exports\StudentsExport;  
-
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Services\AuditLogService;
+use App\Services\PdfService;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ExportController extends Controller
 {
-   public function index(): Response
-   {
-      $exports = [
-         [
-            'title' => 'Data Guru',
-            'description' => 'Export data guru ke Excel atau PDF.',
-            'module' => 'teachers',
-         ],
-         [
-            'title' => 'Data Siswa',
-            'description' => 'Export data siswa ke Excel atau PDF.',
-            'module' => 'students',
-         ],
-         [
-            'title' => 'Data Kelas',
-            'description' => 'Export data kelas ke Excel atau PDF.',
-            'module' => 'kelas',
-         ],
-         [
-            'title' => 'Data Mata Pelajaran',
-            'description' => 'Export data mata pelajaran ke Excel atau PDF.',
-            'module' => 'subjects',
-         ],
-         [
-            'title' => 'Penugasan Mengajar',
-            'description' => 'Export data penugasan mengajar.',
-            'module' => 'assignments',
-         ],
-         [
-            'title' => 'Hasil Evaluasi',
-            'description' => 'Export laporan hasil evaluasi.',
-            'module' => 'evaluations',
-         ],
-      ];
+    use HandlesExcelExport;
 
-      return Inertia::render('Admin/Exports/Index', [
-         'exports' => $exports,
-      ]);
-   }
-   // Data guru
-   public function teachersExcel()
-   {
-      return Excel::download(
-         new TeachersExport(),
-         'data-guru.xlsx'
-      );
-   }
-   public function teachersPdf()
-   {
-      $teachers = Teacher::query()
-         ->with('user')
-         ->withCount([
-            'teachingAssignments',
-            'evaluations',
-         ])
-         ->orderBy('nama')
-         ->get();
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+        private readonly PdfService $pdfService,
+    ) {}
 
-      $pdf = Pdf::loadView('reports.teachers', [
-         'teachers' => $teachers,
-         'printedAt' => now(),
-      ]);
+    public function index(): Response
+    {
+        $exports = [
+            [
+                'title' => 'Data Guru',
+                'description' => 'Export data guru ke Excel atau PDF.',
+                'module' => 'teachers',
+            ],
+            [
+                'title' => 'Data Siswa',
+                'description' => 'Export data siswa ke Excel atau PDF.',
+                'module' => 'students',
+            ],
+            [
+                'title' => 'Data Kelas',
+                'description' => 'Export data kelas ke Excel atau PDF.',
+                'module' => 'kelas',
+            ],
+            [
+                'title' => 'Data Mata Pelajaran',
+                'description' => 'Export data mata pelajaran ke Excel atau PDF.',
+                'module' => 'subjects',
+            ],
+            [
+                'title' => 'Penugasan Mengajar',
+                'description' => 'Export data penugasan mengajar.',
+                'module' => 'assignments',
+            ],
+            [
+                'title' => 'Hasil Evaluasi',
+                'description' => 'Export laporan hasil evaluasi.',
+                'module' => 'evaluations',
+            ],
+        ];
 
-      return $pdf->download('laporan-data-guru.pdf');
-   }
-   // Data siswa
-   public function studentsExcel()
-   {
-      return Excel::download(
-         new StudentsExport(),
-         'data-siswa.xlsx'
-      );
-   }
-   public function studentsPdf()
-   {
-      $students = Student::query()
-         ->with('user')
-         ->withCount([
-            'evaluations',
-         ])
-         ->orderBy('nama')
-         ->get();
+        return Inertia::render('Admin/Exports/Index', [
+            'exports' => $exports,
+        ]);
+    }
 
-      $pdf = Pdf::loadView('reports.students', [
-         'students' => $students,
-         'printedAt' => now(),
-      ]);
+    public function teachersExcel(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
 
-      return $pdf->download('laporan-data-siswa.pdf');
-   }
-   // Data kelas
-   public function kelasExcel()
-   {
-      return Excel::download(
-         new ClassesExport(),
-         'data-kelas.xlsx'
-      );
-   }
-   public function kelasPdf()
-   {
-      $classes = Kelas::query()
-         ->with('tingkatan')
-         ->withCount('students')
-         ->orderBy('nama')
-         ->get();
+        $this->auditLogService->logExport($request->user(), 'Guru (Excel)', $request);
 
-      $pdf = Pdf::loadView('reports.kelas', [
-         'classes' => $classes,
-         'printedAt' => now(),
-      ]);
+        return Excel::download(
+            new TeachersExport($dates['start_date'], $dates['end_date']),
+            'data-guru.xlsx',
+        );
+    }
 
-      return $pdf->download('laporan-data-kelas.pdf');
-   }
-   // Data mata pelajaran
-   public function subjectsExcel()
-   {
-      return Excel::download(
-         new SubjectsExport(),
-         'data-mata-pelajaran.xlsx'
-      );
-   }
-   public function subjectsPdf()
-   {
-      $subjects = Subject::query()
-         ->withCount('teachingAssignments')
-         ->orderBy('nama')
-         ->get();
+    public function teachersPdf(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
 
-      $pdf = Pdf::loadView('reports.subjects', [
-         'subjects' => $subjects,
-         'printedAt' => now(),
-      ]);
+        $teachers = $this->applyDateRangeToQuery(
+            Teacher::query()
+                ->with('user')
+                ->withCount(['teachingAssignments', 'evaluations'])
+                ->orderBy('nama'),
+            $dates['start_date'],
+            $dates['end_date'],
+        )->get();
 
-      return $pdf->download('laporan-data-mata-pelajaran.pdf');
-   }
-   // Data penugasan mengajar
-   public function assignmentsExcel()
-   {
-      return Excel::download(
-         new TeachingAssignmentsExport(),
-         'data-penugasan-mengajar.xlsx'
-      );
-   }
-   public function assignmentsPdf()
-   {
-      $assignments = TeachingAssignment::query()
-         ->with(['teacher', 'subject', 'kelas'])
-         ->orderBy('created_at', 'desc')
-         ->get();
+        $this->auditLogService->logExport($request->user(), 'Guru (PDF)', $request);
 
-      $pdf = Pdf::loadView('reports.teaching-assignments', [
-         'assignments' => $assignments,
-         'printedAt' => now(),
-      ]);
+        return $this->pdfService->download('reports.teachers', [
+            'teachers' => $teachers,
+            'printedAt' => now(),
+            'startDate' => $dates['start_date'],
+            'endDate' => $dates['end_date'],
+        ], 'laporan-data-guru.pdf', 'portrait');
+    }
 
-      return $pdf->download('laporan-data-penugasan-mengajar.pdf');
-   }
-   // Data hasil evaluasi
-   public function evaluationsExcel()
-   {
-      return Excel::download(
-         new EvaluationResultsExport(),
-         'data-evaluasi.xlsx'
-      );
-   }
-   public function evaluationsPdf()
-   {
-      $evaluations = Evaluation::query()
-         ->with(['student', 'admin.teachingAssignment.teacher', 'admin.teachingAssignment.subject'])
-         ->orderBy('created_at', 'desc')
-         ->get();
+    public function studentsExcel(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
 
-      $pdf = Pdf::loadView('reports.evaluations', [
-         'evaluations' => $evaluations,
-         'printedAt' => now(),
-      ]);
+        $this->auditLogService->logExport($request->user(), 'Siswa (Excel)', $request);
 
-      return $pdf->download('laporan-data-evaluasi.pdf');
-   }
+        return Excel::download(
+            new StudentsExport($dates['start_date'], $dates['end_date']),
+            'data-siswa.xlsx',
+        );
+    }
+
+    public function studentsPdf(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $students = $this->applyDateRangeToQuery(
+            Student::query()
+                ->with(['user', 'kelas'])
+                ->withCount(['evaluations'])
+                ->orderBy('nama'),
+            $dates['start_date'],
+            $dates['end_date'],
+        )->get();
+
+        $this->auditLogService->logExport($request->user(), 'Siswa (PDF)', $request);
+
+        return $this->pdfService->download('reports.students', [
+            'students' => $students,
+            'printedAt' => now(),
+            'startDate' => $dates['start_date'],
+            'endDate' => $dates['end_date'],
+        ], 'laporan-data-siswa.pdf', 'portrait');
+    }
+
+    public function kelasExcel(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $this->auditLogService->logExport($request->user(), 'Kelas (Excel)', $request);
+
+        return Excel::download(
+            new ClassesExport($dates['start_date'], $dates['end_date']),
+            'data-kelas.xlsx',
+        );
+    }
+
+    public function kelasPdf(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $classes = $this->applyDateRangeToQuery(
+            Kelas::query()
+                ->with('tingkatan')
+                ->withCount('students')
+                ->orderBy('nama'),
+            $dates['start_date'],
+            $dates['end_date'],
+        )->get();
+
+        $this->auditLogService->logExport($request->user(), 'Kelas (PDF)', $request);
+
+        return $this->pdfService->download('reports.kelas', [
+            'classes' => $classes,
+            'printedAt' => now(),
+            'startDate' => $dates['start_date'],
+            'endDate' => $dates['end_date'],
+        ], 'laporan-data-kelas.pdf', 'portrait');
+    }
+
+    public function subjectsExcel(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $this->auditLogService->logExport($request->user(), 'Mata Pelajaran (Excel)', $request);
+
+        return Excel::download(
+            new SubjectsExport($dates['start_date'], $dates['end_date']),
+            'data-mata-pelajaran.xlsx',
+        );
+    }
+
+    public function subjectsPdf(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $subjects = $this->applyDateRangeToQuery(
+            Subject::query()
+                ->with('subjectCategory')
+                ->withCount('teachingAssignments')
+                ->orderBy('nama'),
+            $dates['start_date'],
+            $dates['end_date'],
+        )->get();
+
+        $this->auditLogService->logExport($request->user(), 'Mata Pelajaran (PDF)', $request);
+
+        return $this->pdfService->download('reports.subjects', [
+            'subjects' => $subjects,
+            'printedAt' => now(),
+            'startDate' => $dates['start_date'],
+            'endDate' => $dates['end_date'],
+        ], 'laporan-data-mata-pelajaran.pdf', 'portrait');
+    }
+
+    public function assignmentsExcel(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $this->auditLogService->logExport($request->user(), 'Penugasan Mengajar (Excel)', $request);
+
+        return Excel::download(
+            new TeachingAssignmentsExport($dates['start_date'], $dates['end_date']),
+            'data-penugasan-mengajar.xlsx',
+        );
+    }
+
+    public function assignmentsPdf(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $assignments = $this->applyDateRangeToQuery(
+            TeachingAssignment::query()
+                ->with(['teacher', 'subject', 'kelas', 'academicYear', 'semester'])
+                ->orderByDesc('created_at'),
+            $dates['start_date'],
+            $dates['end_date'],
+        )->get();
+
+        $this->auditLogService->logExport($request->user(), 'Penugasan Mengajar (PDF)', $request);
+
+        return $this->pdfService->download('reports.teaching-assignments', [
+            'assignments' => $assignments,
+            'printedAt' => now(),
+            'startDate' => $dates['start_date'],
+            'endDate' => $dates['end_date'],
+        ], 'laporan-data-penugasan-mengajar.pdf', 'portrait');
+    }
+
+    public function evaluationsExcel(Request $request)
+    {
+        $dates = $this->validatedDateRange($request);
+
+        $this->auditLogService->logExport($request->user(), 'Hasil Evaluasi (Excel)', $request);
+
+        return Excel::download(
+            new EvaluationResultsExport($dates['start_date'], $dates['end_date']),
+            'data-evaluasi.xlsx',
+        );
+    }
+
+    public function evaluationsPdf(Request $request)
+    {
+        ini_set('memory_limit', '1024M');
+        set_time_limit(300);
+
+        $dates = $this->validatedDateRange($request);
+
+        $evaluations = $this->applyEvaluationDateRange(
+            Evaluation::query()
+                ->with([
+                    'student.kelas',
+                    'teacher.teachingAssignments.subject',
+                    'evaluationPeriod:id,is_anonymous',
+                ])
+                ->orderByDesc('created_at'),
+            $dates['start_date'],
+            $dates['end_date'],
+        )->get();
+
+        $this->auditLogService->logExport($request->user(), 'Hasil Evaluasi (PDF)', $request);
+
+        return $this->pdfService->download('reports.evaluations', [
+            'evaluations' => $evaluations,
+            'printedAt' => now(),
+            'startDate' => $dates['start_date'],
+            'endDate' => $dates['end_date'],
+        ], 'laporan-data-evaluasi.pdf', 'portrait');
+    }
 }

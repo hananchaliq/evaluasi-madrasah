@@ -21,7 +21,7 @@ class LoginRequest extends FormRequest
       return [
          'email' => ['required', 'string', 'email'],
          'password' => ['required', 'string'],
-         'role' => ['required', 'string', 'in:student,teacher,admin'],
+         'role' => ['nullable', 'string', 'in:student,teacher,admin'],
       ];
    }
 
@@ -48,7 +48,7 @@ class LoginRequest extends FormRequest
       $user = Auth::user();
 
       // 4. COCOKKAN ROLE: Apakah role di database sesuai dengan tab role yang dipilih user di frontend?
-      if ($user->role !== $this->input('role')) {
+      if ($this->filled('role') && $user->role !== $this->input('role')) {
          // Jika tidak sesuai, paksa logout kembali saat itu juga
          Auth::logout();
 

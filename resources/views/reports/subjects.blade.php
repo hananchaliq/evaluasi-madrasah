@@ -66,7 +66,6 @@
       <thead>
          <tr>
             <th>No</th>
-            <th>Kode</th>
             <th>Nama Mapel</th>
             <th>Kategori</th>
          </tr>
@@ -76,13 +75,12 @@
          @forelse($subjects as $subject)
             <tr>
                <td class="text-center">{{ $loop->iteration }}</td>
-               <td class="text-center">{{ $subject->kode }}</td>
                <td>{{ $subject->nama }}</td>
                <td class="text-center">{{ $subject->subjectCategory?->nama ?? '-' }}</td>
             </tr>
          @empty
             <tr>
-               <td colspan="4" class="text-center">Tidak ada data mapel.</td>
+               <td colspan="3" class="text-center">Tidak ada data mapel.</td>
             </tr>
          @endforelse
       </tbody>

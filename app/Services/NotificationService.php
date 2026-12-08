@@ -40,6 +40,25 @@ class NotificationService
     }
 
     /**
+     * Lightweight read-only summary for shared header props (without triggering full sync).
+     *
+     * @return array<string, mixed>
+     */
+    public function getHeaderSummary(): array
+    {
+        $recent = Notification::query()
+            ->where('is_read', false)
+            ->latest()
+            ->limit(5)
+            ->get(['id', 'type', 'title', 'message', 'severity', 'created_at']);
+
+        return [
+            'unread_count' => Notification::query()->where('is_read', false)->count(),
+            'recent' => $recent->map(fn (Notification $notification) => $this->formatNotification($notification))->all(),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function getData(Request $request): array
@@ -49,11 +68,12 @@ class NotificationService
         $query = Notification::query()->latest();
 
         if ($request->filled('type')) {
-            $query->where('type', $request->string('type'));
+            $query->where('type', $request->string('type')->toString());
         }
 
-        if ($request->filled('is_read') && $request->string('is_read') !== '') {
-            $query->where('is_read', $request->string('is_read') === '1');
+        $isRead = $request->input('is_read');
+        if ($isRead !== null && $isRead !== '') {
+            $query->where('is_read', (string) $isRead === '1');
         }
 
         if ($request->filled('search')) {
@@ -223,6 +243,7 @@ class NotificationService
             ->with([
                 'student:id,nama',
                 'teacher:id,nama',
+                'evaluationPeriod:id,is_anonymous',
             ])
             ->where('status', Evaluation::STATUS_SUBMITTED)
             ->where('submitted_at', '>=', now()->subDays(14))
@@ -230,6 +251,10 @@ class NotificationService
             ->get()
             ->each(function (Evaluation $evaluation) use (&$validReferenceIds) {
                 $validReferenceIds[] = $evaluation->id;
+
+                $actorLabel = $evaluation->evaluationPeriod?->is_anonymous
+                    ? 'Seorang siswa'
+                    : 'Siswa '.($evaluation->student?->nama ?? 'tidak diketahui');
 
                 Notification::query()->updateOrCreate(
                     [
@@ -239,7 +264,7 @@ class NotificationService
                     ],
                     [
                         'title' => 'Evaluasi Selesai',
-                        'message' => "Siswa {$evaluation->student?->nama} menyelesaikan evaluasi untuk guru {$evaluation->teacher?->nama}.",
+                        'message' => "{$actorLabel} menyelesaikan evaluasi untuk guru {$evaluation->teacher?->nama}.",
                         'severity' => Notification::SEVERITY_SUCCESS,
                     ],
                 );

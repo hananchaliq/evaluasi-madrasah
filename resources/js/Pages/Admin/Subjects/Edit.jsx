@@ -14,7 +14,7 @@ export default function Edit({ subject, subjectCategories }) {
 
     const submit = (e) => {
         e.preventDefault();
-        put(route('subjects.update', subject.id));
+        put(route('admin.subjects.update', subject.id));
     };
 
     return (
@@ -78,7 +78,7 @@ export default function Edit({ subject, subjectCategories }) {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('subjects.index')}>
+                            <Link href={route('admin.subjects.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

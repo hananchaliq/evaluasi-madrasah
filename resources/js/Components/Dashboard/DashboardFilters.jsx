@@ -8,7 +8,7 @@ export default function DashboardFilters({
 }) {
     const handleAcademicYearChange = (event) => {
         router.get(
-            route('dashboard'),
+            route('admin.dashboard'),
             {
                 academic_year_id: event.target.value || undefined,
                 semester_id: undefined,
@@ -19,7 +19,7 @@ export default function DashboardFilters({
 
     const handleSemesterChange = (event) => {
         router.get(
-            route('dashboard'),
+            route('admin.dashboard'),
             {
                 academic_year_id: filters.academic_year_id || undefined,
                 semester_id: event.target.value || undefined,

@@ -56,8 +56,9 @@ export default function Pagination({ links }) {
                                       ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                                       : 'cursor-not-allowed border border-slate-100 bg-slate-50 text-slate-400'
                             }`}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
+                        >
+                            {link.label}
+                        </Link>
                     );
                 })}
             </div>

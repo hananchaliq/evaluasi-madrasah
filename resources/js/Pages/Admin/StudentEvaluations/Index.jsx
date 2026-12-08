@@ -39,14 +39,6 @@ export default function Index({
     teachers,
     warnings,
 }) {
-    console.log({
-        student,
-        requiresStudentSelection,
-        students,
-        activePeriod,
-        teachers,
-        warnings,
-    });
     const selectForm = useForm({
         student_id: "",
     });

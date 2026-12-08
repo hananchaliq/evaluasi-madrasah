@@ -207,7 +207,7 @@ class DashboardService
         $assignmentsByKelas = $assignments->groupBy('kelas_id');
 
         return $students->sum(function (Student $student) use ($assignmentsByKelas) {
-            return $assignmentsByKelas->get($student->kelas_id)?->count() ?? 0;
+            return $assignmentsByKelas->get($student->kelas_id)?->pluck('teacher_id')->unique()->count() ?? 0;
         });
     }
 
@@ -241,7 +241,7 @@ class DashboardService
             ->pluck('total_submitted', 'student_id');
 
         $completedStudents = $students->filter(function (Student $student) use ($assignmentsByKelas, $submittedCounts) {
-            $required = $assignmentsByKelas->get($student->kelas_id)?->count() ?? 0;
+            $required = $assignmentsByKelas->get($student->kelas_id)?->pluck('teacher_id')->unique()->count() ?? 0;
 
             if ($required === 0) {
                 return false;

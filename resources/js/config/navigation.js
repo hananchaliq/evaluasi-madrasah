@@ -10,11 +10,11 @@ import {
     HiOutlineUserGroup,
     HiOutlineUsers,
     HiOutlineShieldCheck,
-    HiOutlineBell,
-    HiOutlineCog6Tooth,
-    HiOutlineDocumentArrowDown,
     HiOutlineTrophy,
-    HiOutlineBookOpen
+    HiOutlineBookOpen,
+    HiOutlineCalendar,
+    HiOutlineClock,
+    HiOutlineArrowUpTray,
 } from "react-icons/hi2";
 
 export const adminNavigation = [
@@ -69,6 +69,20 @@ export const adminNavigation = [
         label: "Data Master",
         items: [
             {
+                key: "academic-years",
+                label: "Tahun Akademik",
+                icon: HiOutlineCalendar,
+                route: "admin.academic-years.index",
+                routePattern: "admin.academic-years.*",
+            },
+            {
+                key: "semesters",
+                label: "Semester",
+                icon: HiOutlineClock,
+                route: "admin.semesters.index",
+                routePattern: "admin.semesters.*",
+            },
+            {
                 key: "tingkatans",
                 label: "Tingkatan",
                 icon: HiOutlineQueueList,
@@ -84,7 +98,7 @@ export const adminNavigation = [
             },
             {
                 key: "subject-categories",
-                label: "Kategori Mata Pelajaran",
+                label: "Kategori Mapel",
                 icon: HiOutlineTableCells,
                 route: "admin.subject-categories.index",
                 routePattern: "admin.subject-categories.*",
@@ -109,7 +123,7 @@ export const adminNavigation = [
                 icon: HiOutlineUsers,
                 route: "admin.students.index",
                 routePattern: "admin.students.*",
-            }
+            },
         ],
     },
     {
@@ -143,7 +157,14 @@ export const adminNavigation = [
                 icon: HiOutlineDocumentText,
                 route: "admin.reports.class",
                 routePattern: "admin.reports.class",
-            }
+            },
+            {
+                key: "export-data",
+                label: "Ekspor Data",
+                icon: HiOutlineArrowUpTray,
+                route: "admin.exports.index",
+                routePattern: "admin.exports.*",
+            },
         ],
     },
     {
@@ -156,7 +177,7 @@ export const adminNavigation = [
                 icon: HiOutlineShieldCheck,
                 route: "admin.audit-logs.index",
                 routePattern: "admin.audit-logs.*",
-            }
+            },
         ],
     },
 ];
@@ -170,12 +191,6 @@ export const studentNavigation = [
                 key: "dashboard",
                 label: "Beranda",
                 icon: HiOutlineHome,
-                route: "student.dashboard",
-            },
-            {
-                key: "fill-evaluation",
-                label: "Isi Evaluasi",
-                icon: HiOutlineAcademicCap,
                 route: "student.dashboard",
             },
         ],
@@ -198,6 +213,7 @@ export const teacherNavigation = [
                 label: "Hasil Evaluasi",
                 icon: HiOutlineChartBar,
                 route: "teacher.evaluation-results.index",
+                routePattern: "teacher.evaluation-results.*",
             },
         ],
     },

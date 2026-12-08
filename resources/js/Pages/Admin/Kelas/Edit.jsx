@@ -14,7 +14,7 @@ export default function Edit({ kelasItem, tingkatans }) {
 
     const submit = (e) => {
         e.preventDefault();
-        put(route('kelas.update', kelasItem.id));
+        put(route('admin.kelas.update', kelasItem.id));
     };
 
     return (
@@ -73,7 +73,7 @@ export default function Edit({ kelasItem, tingkatans }) {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('kelas.index')}>
+                            <Link href={route('admin.kelas.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

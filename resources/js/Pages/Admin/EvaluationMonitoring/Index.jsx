@@ -20,12 +20,18 @@ export default function Index({
     tableData = { data: [], links: [] },
 }) {
     const handleFilterChange = (key, value) => {
+        const nextFilters = {
+            ...filters,
+            [key]: value === "" ? undefined : value,
+        };
+
+        if (key === "academic_year_id") {
+            nextFilters.semester_id = undefined;
+        }
+
         router.get(
             route("admin.evaluation-monitoring.index"),
-            {
-                ...filters,
-                [key]: value === "" ? undefined : value,
-            },
+            nextFilters,
             {
                 preserveState: true,
             },
@@ -187,7 +193,7 @@ export default function Index({
                                     Belum Mengisi
                                 </p>
                                 <p className="text-2xl font-bold text-slate-800">
-                                    {stats.expected - stats.submitted}
+                                    {Math.max(0, stats.expected - stats.submitted)}
                                 </p>
                             </div>
                         </div>

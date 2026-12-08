@@ -49,7 +49,7 @@ export default function Index({ notifications, filters, summary, typeOptions }) 
         e.preventDefault();
 
         router.get(
-            route('notifications.index'),
+            route('admin.notifications.index'),
             {
                 search: searchForm.data.search || undefined,
                 type: searchForm.data.type || undefined,

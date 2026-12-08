@@ -88,7 +88,7 @@
                   {{ $teacher->nip }}
                </td>
                <td>
-                  {{ $teacher->user?->email }}
+                  {{ $teacher->user?->email ?? '-' }}
                </td>
                <td class="text-center">
                   {{ $teacher->teaching_assignments_count }}

@@ -16,7 +16,7 @@ export default function Edit({ semester, academicYears }) {
 
     const submit = (e) => {
         e.preventDefault();
-        put(route('semesters.update', semester.id));
+        put(route('admin.semesters.update', semester.id));
     };
 
     return (
@@ -99,7 +99,7 @@ export default function Edit({ semester, academicYears }) {
                         </div>
 
                         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-                            <Link href={route('semesters.index')}>
+                            <Link href={route('admin.semesters.index')}>
                                 <SecondaryButton type="button">
                                     Batal
                                 </SecondaryButton>

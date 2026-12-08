@@ -97,10 +97,10 @@ class DatabaseSeeder extends Seeder
 
       $allSubjects = [];
       foreach ($mapelsUmum as $i => $m) {
-         $allSubjects[] = Subject::create(['kode' => 'MPU-' . sprintf('%03d', $i + 1), 'nama' => $m, 'subject_category_id' => $catUmum->id]);
+         $allSubjects[] = Subject::create(['nama' => $m, 'subject_category_id' => $catUmum->id]);
       }
       foreach ($mapelsAgama as $i => $m) {
-         $allSubjects[] = Subject::create(['kode' => 'MPA-' . sprintf('%03d', $i + 1), 'nama' => $m, 'subject_category_id' => $catAgama->id]);
+         $allSubjects[] = Subject::create(['nama' => $m, 'subject_category_id' => $catAgama->id]);
       }
 
       // 4. TINGKATAN & KELAS (12 Rombel)
@@ -125,6 +125,7 @@ class DatabaseSeeder extends Seeder
          'name' => 'Admin Super',
          'email' => 'admin@test.com',
          'role' => 'admin',
+         'email_verified_at' => now(),
          'password' => $passwordHash
       ]);
 
@@ -138,6 +139,7 @@ class DatabaseSeeder extends Seeder
             'name' => $namaGuru,
             'email' => 'guru' . $g . '@test.com',
             'role' => 'teacher',
+            'email_verified_at' => now(),
             'password' => $passwordHash
          ]);
 
@@ -160,6 +162,7 @@ class DatabaseSeeder extends Seeder
                'name' => $namaSiswa,
                'email' => 'siswa' . $studentCounter . '@test.com',
                'role' => 'student',
+               'email_verified_at' => now(),
                'password' => $passwordHash
             ]);
 
@@ -231,6 +234,7 @@ class DatabaseSeeder extends Seeder
                   }
                   $average = array_sum($scores) / count($scores);
 
+                  $now = now()->format('Y-m-d H:i:s');
                   $evaluationsToInsert[] = [
                      'id' => $evaluationIdCounter,
                      'student_id' => $siswa->id,
@@ -240,9 +244,9 @@ class DatabaseSeeder extends Seeder
                      'semester_id' => $semesterGanjil->id,
                      'status' => 'submitted',
                      'average_score' => $average,
-                     'submitted_at' => $faker->dateTimeBetween('-2 months', 'now'),
-                     'created_at' => NOW(),
-                     'updated_at' => NOW()
+                     'submitted_at' => $faker->dateTimeBetween('-2 months', 'now')->format('Y-m-d H:i:s'),
+                     'created_at' => $now,
+                     'updated_at' => $now
                   ];
 
                   // Siapkan detail jawaban untuk 5 pertanyaan
@@ -251,13 +255,14 @@ class DatabaseSeeder extends Seeder
                         'evaluation_id' => $evaluationIdCounter,
                         'question_id' => $qId,
                         'score' => $scores[$index],
-                        'created_at' => NOW(),
-                        'updated_at' => NOW()
+                        'created_at' => $now,
+                        'updated_at' => $now
                      ];
                   }
 
                } elseif ($skenario === 'draft') {
                   // Skenario draft: baru mengisi 2 atau 3 pertanyaan secara acak dari total 5 pertanyaan
+                  $now = now()->format('Y-m-d H:i:s');
                   $evaluationsToInsert[] = [
                      'id' => $evaluationIdCounter,
                      'student_id' => $siswa->id,
@@ -268,8 +273,8 @@ class DatabaseSeeder extends Seeder
                      'status' => 'draft',
                      'average_score' => null,
                      'submitted_at' => null,
-                     'created_at' => NOW(),
-                     'updated_at' => NOW()
+                     'created_at' => $now,
+                     'updated_at' => $now
                   ];
 
                   // Masukkan jawaban hanya untuk beberapa pertanyaan saja (simulasi draft belum lengkap)
@@ -279,8 +284,8 @@ class DatabaseSeeder extends Seeder
                         'evaluation_id' => $evaluationIdCounter,
                         'question_id' => $questionIds[$i],
                         'score' => rand(3, 5),
-                        'created_at' => NOW(),
-                        'updated_at' => NOW()
+                        'created_at' => $now,
+                        'updated_at' => $now
                      ];
                   }
                }
@@ -301,10 +306,15 @@ class DatabaseSeeder extends Seeder
          DB::table('evaluation_answers')->insert($chunk);
       }
 
-      // Ganti nomor 11 dengan DB murni jika tidak ada model SystemSetting
+      // Sinkronkan sequence PostgreSQL setelah insert ID eksplisit
+      if (DB::getDriverName() === 'pgsql') {
+         DB::statement("SELECT setval(pg_get_serial_sequence('evaluations', 'id'), COALESCE((SELECT MAX(id) FROM evaluations), 1), true)");
+      }
+
+      $now = now()->format('Y-m-d H:i:s');
       DB::table('system_settings')->insertOrIgnore([
-         ['key' => 'nama_madrasah', 'value' => 'MA/SMK Raksasa Pusat Unggulan', 'label' => 'Nama Madrasah', 'type' => 'text', 'group' => 'general', 'created_at' => NOW(), 'updated_at' => NOW()],
-         ['key' => 'minimal_skor_kelayakan', 'value' => '3.75', 'label' => 'Minimal Skor Kelayakan Guru', 'type' => 'text', 'group' => 'evaluation', 'created_at' => NOW(), 'updated_at' => NOW()]
+         ['key' => 'nama_madrasah', 'value' => 'MA/SMK Raksasa Pusat Unggulan', 'label' => 'Nama Madrasah', 'type' => 'text', 'group' => 'general', 'created_at' => $now, 'updated_at' => $now],
+         ['key' => 'minimal_skor_kelayakan', 'value' => '3.75', 'label' => 'Minimal Skor Kelayakan Guru', 'type' => 'text', 'group' => 'evaluation', 'created_at' => $now, 'updated_at' => $now]
       ]);
    }
 }

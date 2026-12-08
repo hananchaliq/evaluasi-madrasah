@@ -77,15 +77,29 @@
 
       <tbody>
          @forelse($evaluations as $e)
+            @php
+               $subjects = $e->teacher?->teachingAssignments
+                   ?->where('academic_year_id', $e->academic_year_id)
+                   ->where('semester_id', $e->semester_id)
+                   ->when($e->student?->kelas_id, fn($c) => $c->where('kelas_id', $e->student->kelas_id))
+                   ->pluck('subject.nama')
+                   ->filter()
+                   ->unique()
+                   ->join(', ') ?: '-';
+
+               $studentLabel = $e->evaluationPeriod?->is_anonymous
+                   ? 'Anonim'
+                   : ($e->student?->nama ?? '-');
+            @endphp
             <tr>
                <td class="text-center">{{ $loop->iteration }}</td>
-               <td>{{ $e->student?->nama ?? '-' }}</td>
-               <td>{{ $e->teachingAssignment?->teacher?->nama ?? '-' }}</td>
-               <td>{{ $e->teachingAssignment?->subject?->nama ?? '-' }}</td>
+               <td>{{ $studentLabel }}</td>
+               <td>{{ $e->teacher?->nama ?? '-' }}</td>
+               <td>{{ $subjects }}</td>
                <td class="text-center">{{ $e->average_score ?? 0 }}</td>
                <td class="text-center">{{ $e->status }}</td>
                <td class="text-center">
-                  {{ $e->submitted_at?->format('d/m/Y H:i') ?? '-' }}
+                  {{ ($e->submitted_at ?? $e->created_at)?->format('d/m/Y H:i') ?? '-' }}
                </td>
             </tr>
          @empty

@@ -1,27 +1,28 @@
-import DangerButton from '@/Components/DangerButton';
-import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
-import Pagination from '@/Components/Pagination';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
-import AdminLayout from '@/Layouts/AdminLayout';
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import DangerButton from "@/Components/DangerButton";
+import InputLabel from "@/Components/InputLabel";
+import Modal from "@/Components/Modal";
+import Pagination from "@/Components/Pagination";
+import PrimaryButton from "@/Components/PrimaryButton";
+import SecondaryButton from "@/Components/SecondaryButton";
+import TextInput from "@/Components/TextInput";
+import AdminLayout from "@/Layouts/AdminLayout";
+import { Head, Link, router, useForm } from "@inertiajs/react";
+import { useState } from "react";
 import {
     HiOutlineMagnifyingGlass,
     HiOutlinePencilSquare,
     HiOutlinePlus,
     HiOutlineTrash,
-} from 'react-icons/hi2';
+    HiOutlineArrowUpTray
+} from "react-icons/hi2";
 
 export default function Index({ subjects, subjectCategories, filters }) {
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const searchForm = useForm({
-        search: filters.search || '',
-        subject_category_id: filters.subject_category_id || '',
+        search: filters.search || "",
+        subject_category_id: filters.subject_category_id || "",
     });
 
     const deleteForm = useForm({});
@@ -30,7 +31,7 @@ export default function Index({ subjects, subjectCategories, filters }) {
         e.preventDefault();
 
         router.get(
-            route('admin.subjects.index'),
+            route("admin.subjects.index"),
             {
                 search: searchForm.data.search || undefined,
                 subject_category_id:
@@ -42,10 +43,14 @@ export default function Index({ subjects, subjectCategories, filters }) {
 
     const handleResetSearch = () => {
         searchForm.setData({
-            search: '',
-            subject_category_id: '',
+            search: "",
+            subject_category_id: "",
         });
-        router.get(route('admin.subjects.index'), {}, { preserveState: true, replace: true });
+        router.get(
+            route("admin.subjects.index"),
+            {},
+            { preserveState: true, replace: true },
+        );
     };
 
     const openDeleteModal = (subject) => {
@@ -63,7 +68,7 @@ export default function Index({ subjects, subjectCategories, filters }) {
             return;
         }
 
-        deleteForm.delete(route('admin.subjects.destroy', deleteTarget.id), {
+        deleteForm.delete(route("admin.subjects.destroy", deleteTarget.id), {
             preserveScroll: true,
             onSuccess: () => closeDeleteModal(),
         });
@@ -80,13 +85,22 @@ export default function Index({ subjects, subjectCategories, filters }) {
                             Kelola data mata pelajaran madrasah.
                         </p>
                     </div>
-                    <Link
-                        href={route('admin.subjects.create')}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                    >
-                        <HiOutlinePlus className="h-4 w-4" />
-                        Tambah Mata Pelajaran
-                    </Link>
+                    <div className="flex gap-2">
+                        <Link
+                            href={route("admin.imports.show", "subjects")}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+                        >
+                            <HiOutlineArrowUpTray className="h-4 w-4" />
+                            Import Excel
+                        </Link>
+                        <Link
+                            href={route("admin.subjects.create")}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                            <HiOutlinePlus className="h-4 w-4" />
+                            Tambah Mata Pelajaran
+                        </Link>
+                    </div>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
@@ -106,7 +120,7 @@ export default function Index({ subjects, subjectCategories, filters }) {
                                     value={searchForm.data.search}
                                     onChange={(e) =>
                                         searchForm.setData(
-                                            'search',
+                                            "search",
                                             e.target.value,
                                         )
                                     }
@@ -126,7 +140,7 @@ export default function Index({ subjects, subjectCategories, filters }) {
                                 value={searchForm.data.subject_category_id}
                                 onChange={(e) =>
                                     searchForm.setData(
-                                        'subject_category_id',
+                                        "subject_category_id",
                                         e.target.value,
                                     )
                                 }
@@ -134,7 +148,10 @@ export default function Index({ subjects, subjectCategories, filters }) {
                             >
                                 <option value="">Semua Kategori</option>
                                 {subjectCategories.map((category) => (
-                                    <option key={category.id} value={category.id}>
+                                    <option
+                                        key={category.id}
+                                        value={category.id}
+                                    >
                                         {category.nama}
                                     </option>
                                 ))}
@@ -189,8 +206,8 @@ export default function Index({ subjects, subjectCategories, filters }) {
                                         >
                                             {filters.search ||
                                             filters.subject_category_id
-                                                ? 'Tidak ada mata pelajaran yang sesuai dengan filter.'
-                                                : 'Belum ada data mata pelajaran.'}
+                                                ? "Tidak ada mata pelajaran yang sesuai dengan filter."
+                                                : "Belum ada data mata pelajaran."}
                                         </td>
                                     </tr>
                                 ) : (
@@ -208,23 +225,23 @@ export default function Index({ subjects, subjectCategories, filters }) {
                                             <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
                                                 <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                                                     {subject.subject_category
-                                                        ?.nama ?? '—'}
+                                                        ?.nama ?? "—"}
                                                 </span>
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
                                                 {new Date(
                                                     subject.created_at,
-                                                ).toLocaleDateString('id-ID', {
-                                                    day: 'numeric',
-                                                    month: 'long',
-                                                    year: 'numeric',
+                                                ).toLocaleDateString("id-ID", {
+                                                    day: "numeric",
+                                                    month: "long",
+                                                    year: "numeric",
                                                 })}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-end text-sm">
                                                 <div className="flex items-center justify-end gap-2">
                                                     <Link
                                                         href={route(
-                                                            'admin.subjects.edit',
+                                                            "admin.subjects.edit",
                                                             subject.id,
                                                         )}
                                                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
@@ -271,15 +288,15 @@ export default function Index({ subjects, subjectCategories, filters }) {
                         Hapus Mata Pelajaran
                     </h3>
                     <p className="mt-2 text-sm text-slate-600">
-                        Apakah Anda yakin ingin menghapus mata pelajaran{' '}
+                        Apakah Anda yakin ingin menghapus mata pelajaran{" "}
                         <span className="font-semibold text-slate-800">
                             {deleteTarget?.nama}
                         </span>
                         ?
                         {deleteTarget?.teaching_assignments_count > 0 && (
                             <span className="mt-2 block text-red-600">
-                                Mata pelajaran ini masih digunakan pada{' '}
-                                {deleteTarget.teaching_assignments_count}{' '}
+                                Mata pelajaran ini masih digunakan pada{" "}
+                                {deleteTarget.teaching_assignments_count}{" "}
                                 penugasan mengajar dan tidak dapat dihapus.
                             </span>
                         )}

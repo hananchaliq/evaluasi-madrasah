@@ -13,6 +13,7 @@ import {
     HiOutlinePencilSquare,
     HiOutlinePlus,
     HiOutlineTrash,
+    HiOutlineArrowUpTray,
 } from "react-icons/hi2";
 
 export default function Index({ questions, filters }) {
@@ -87,13 +88,22 @@ export default function Index({ questions, filters }) {
                         Kelola pertanyaan evaluasi pembelajaran siswa.
                     </p>
 
-                    <Link
-                        href={route("admin.questions.create")}
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-                    >
-                        <HiOutlinePlus className="h-4 w-4" />
-                        Tambah Pertanyaan
-                    </Link>
+                    <div className="flex gap-2">
+                        <Link
+                            href={route("admin.imports.show", "questions")}
+                            className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+                        >
+                            <HiOutlineArrowUpTray className="h-4 w-4" />
+                            Import Excel
+                        </Link>
+                        <Link
+                            href={route("admin.questions.create")}
+                            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                        >
+                            <HiOutlinePlus className="h-4 w-4" />
+                            Tambah Pertanyaan
+                        </Link>
+                    </div>
                 </div>
 
                 {/* FILTER */}
