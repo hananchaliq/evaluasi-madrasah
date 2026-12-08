@@ -2,28 +2,28 @@
 
 namespace App\Exports;
 
-use Maatwebsite\Excel\Concerns\FromArray;
-use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class TemplateExport implements FromArray, WithHeadings
+class TemplateExport implements WithMultipleSheets
 {
-   protected string $title;
-   protected array $headings;
+    /**
+     * @param  array<int, string>  $headings
+     * @param  array<string, mixed>  $meta
+     */
+    public function __construct(
+        protected string $title,
+        protected array $headings,
+        protected array $meta = [],
+    ) {}
 
-   public function __construct(string $title, array $headings)
-   {
-      $this->title = $title;
-      $this->headings = $headings;
-   }
-
-   public function headings(): array
-   {
-      return $this->headings;
-   }
-
-   public function array(): array
-   {
-      // kosong, cuma template
-      return [];
-   }
+    /**
+     * @return array<int, object>
+     */
+    public function sheets(): array
+    {
+        return [
+            new TemplateDataSheet($this->title, $this->headings, $this->meta),
+            new TemplateGuideSheet($this->title, $this->headings, $this->meta),
+        ];
+    }
 }

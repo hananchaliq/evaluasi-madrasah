@@ -1,368 +1,166 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $report['title'] }}</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+@extends('reports.layouts.official')
+
+@php
+    $printedAt = $report['generatedAt'] ?? now();
+    $labelHeader = match ($reportType) {
+        'teacher' => 'Guru',
+        'class' => 'Kelas',
+        'subject' => 'Mata Pelajaran',
+        'category' => 'Kategori Mapel',
+        default => 'Entitas',
+    };
+
+    $fmtScore = fn ($value) => $value === null ? '-' : number_format((float) $value, 2, ',', '.');
+    $fmtNumber = fn ($value) => $value === null ? '-' : number_format((float) $value, 0, ',', '.');
+    $fmtPercent = fn ($value) => $value === null ? '-' : number_format((float) $value, 1, ',', '.') . '%';
+    $fmtRange = fn ($from, $to) => sprintf('%s s.d. %s', $from, $to);
+
+    $getPredicate = function ($score): array {
+        if ($score === null || (float) $score <= 0) {
+            return ['label' => 'Belum ada data', 'badge' => 'badge-neutral', 'scoreClass' => 'muted'];
+        }
+        $val = (float) $score;
+        if ($val >= 4.25) {
+            return ['label' => 'Sangat Baik', 'badge' => 'badge-green', 'scoreClass' => 'score-good'];
+        }
+        if ($val >= 3.5) {
+            return ['label' => 'Baik', 'badge' => 'badge-green', 'scoreClass' => 'score-good'];
+        }
+        if ($val >= 2.75) {
+            return ['label' => 'Cukup', 'badge' => 'badge-amber', 'scoreClass' => 'score-mid'];
         }
 
-        body {
-            font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
-            color: #111827;
-            background: white;
-            margin: 0;
-            padding: 28px 32px;
-            font-size: 11px;
-            line-height: 1.5;
-        }
+        return ['label' => 'Perlu Pembinaan', 'badge' => 'badge-red', 'scoreClass' => 'score-low'];
+    };
 
-        h1, h2, h3 {
-            margin: 0;
-            color: #0f172a;
-        }
+    $overallPred = $getPredicate($summary['average_score'] ?? null);
+@endphp
 
-        h1 {
-            font-size: 20px;
-            letter-spacing: -0.02em;
-        }
+@section('title', $report['title'] . ' — MAKN Ende')
+@section('doc_title', mb_strtoupper($report['title']))
+@section('doc_subtitle', $report['description'])
 
-        h2 {
-            font-size: 13px;
-            font-weight: 400;
-            margin-top: 4px;
-            color: #475569;
-        }
+@section('custom_meta')
+    <div>Institusi: <strong>{{ $report['institution'] }}</strong></div>
+    <div>Skala Penilaian: <strong>1,00 (STS) &ndash; 5,00 (SS)</strong></div>
+@endsection
 
-        /* ── Header ── */
-        .report-header {
-            border-bottom: 3px solid #0f766e;
-            padding-bottom: 16px;
-            margin-bottom: 20px;
-        }
-
-        .institution {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #0f766e;
-            margin-bottom: 6px;
-        }
-
-        .report-meta {
-            margin-top: 10px;
-            font-size: 10px;
-            color: #64748b;
-            line-height: 1.65;
-        }
-
-        .report-meta span {
-            display: inline-block;
-            margin-right: 18px;
-        }
-
-        /* ── Filters ── */
-        .filters {
-            margin-top: 12px;
-            font-size: 10px;
-            color: #334155;
-        }
-
-        .filters strong {
-            font-size: 10px;
-            color: #0f172a;
-        }
-
-        .filters ul {
-            list-style: none;
-            padding: 0;
-            margin: 4px 0 0 0;
-        }
-
-        .filters li {
-            display: inline-block;
-            margin-right: 16px;
-            margin-bottom: 2px;
-        }
-
-        .filters li::before {
-            content: "•";
-            color: #0f766e;
-            margin-right: 4px;
-            font-weight: 700;
-        }
-
-        /* ── Summary Cards (table-based for DomPDF) ── */
-        .summary-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 8px 0;
-            margin: 16px -8px 20px;
-        }
-
-        .summary-table td {
-            background: #f0fdfa;
-            border: 1px solid #ccfbf1;
-            border-radius: 6px;
-            padding: 10px 12px;
-            width: 25%;
-            vertical-align: top;
-        }
-
-        .summary-label {
-            font-size: 9px;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 4px;
-        }
-
-        .summary-value {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        /* ── Data Table ── */
-        .report-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 4px;
-            font-size: 10px;
-        }
-
-        .report-table th,
-        .report-table td {
-            border: 1px solid #e2e8f0;
-            padding: 7px 10px;
-            vertical-align: top;
-            text-align: left;
-        }
-
-        .report-table th {
-            background: #f8fafc;
-            color: #475569;
-            font-weight: 700;
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .report-table tbody tr:nth-child(even) {
-            background: #fafafa;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 9px;
-            font-weight: 700;
-        }
-
-        .badge-active {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .badge-inactive {
-            background: #f1f5f9;
-            color: #475569;
-        }
-
-        .badge-locked {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        /* ── Footer ── */
-        .report-footer {
-            margin-top: 24px;
-            padding-top: 10px;
-            border-top: 1px solid #e2e8f0;
-            font-size: 9px;
-            color: #94a3b8;
-            text-align: center;
-        }
-
-        .section-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 6px;
-        }
-
-        .row-number {
-            color: #94a3b8;
-            text-align: center;
-            width: 30px;
-        }
-
-        .score-highlight {
-            font-weight: 700;
-            color: #0f766e;
-        }
-
-        /* Page breaks */
-        .page-break {
-            page-break-after: always;
-        }
-    </style>
-</head>
-<body>
-    @php
-        $labelHeader = match ($reportType) {
-            'teacher'  => 'Guru',
-            'class'    => 'Kelas',
-            'subject'  => 'Mata Pelajaran',
-            'category' => 'Kategori Mapel',
-            default    => 'Entitas',
-        };
-
-        $fmtScore = function ($value) {
-            return $value === null ? '-' : number_format($value, 2, ',', '.');
-        };
-
-        $fmtNumber = function ($value) {
-            return $value === null ? '-' : number_format($value, 0, ',', '.');
-        };
-
-        $fmtPercent = function ($value) {
-            return $value === null ? '-' : number_format($value, 1, ',', '.') . ' %';
-        };
-
-        $fmtRange = function ($from, $to) {
-            return sprintf('%s s/d %s', $from, $to);
-        };
-    @endphp
-
-    {{-- ── Report Header ── --}}
-    <section class="report-header">
-        <div class="institution">{{ $report['institution'] }}</div>
-        <h1>{{ $report['title'] }}</h1>
-        <h2>{{ $report['description'] }}</h2>
-
-        <div class="report-meta">
-            <span>Dihasilkan pada: {{ \Carbon\Carbon::parse($report['generatedAt'])->translatedFormat('d F Y, H:i') }} WIB</span>
+@section('filters')
+    @if (! empty($filterLabels))
+        <div class="filter-strip">
+            <strong>Filter Aktif:</strong>
+            @foreach ($filterLabels as $filter)
+                @if (! $loop->first)
+                    <span class="filter-sep">&middot;</span>
+                @endif
+                <span>{{ $filter['label'] }}: <strong>{{ $filter['value'] }}</strong></span>
+            @endforeach
         </div>
+    @endif
+@endsection
 
-        <div class="filters">
-            <strong>Filter aktif:</strong>
-            <ul>
-                @foreach ($filterLabels as $filter)
-                    <li>{{ $filter['label'] }}: {{ $filter['value'] }}</li>
-                @endforeach
-            </ul>
-        </div>
-    </section>
-
-    {{-- ── Summary Cards ── --}}
-    <table class="summary-table">
+@section('summary')
+    <table class="kpi-table">
         <tr>
-            <td>
-                <div class="summary-label">Rata-rata Skor</div>
-                <div class="summary-value">{{ $fmtScore($summary['average_score']) }}</div>
+            <td class="kpi-lead" style="width: 28%;">
+                <div class="kpi-label">Rata-rata Skor</div>
+                <div class="kpi-value">{{ $fmtScore($summary['average_score']) }} <span style="font-size: 9px; font-weight: 400; color: #a1a1aa;">/ 5,00</span></div>
+                <div class="kpi-sub">Predikat: {{ $overallPred['label'] }}</div>
             </td>
-            <td>
-                <div class="summary-label">Skor Tertinggi</div>
-                <div class="summary-value">{{ $fmtScore($summary['highest_score']) }}</div>
+            <td style="width: 24%;">
+                <div class="kpi-label">Skor Tertinggi</div>
+                <div class="kpi-value" style="color: #15803d;">{{ $fmtScore($summary['highest_score']) }}</div>
+                <div class="kpi-sub">Capaian terbaik</div>
             </td>
-            <td>
-                <div class="summary-label">Skor Terendah</div>
-                <div class="summary-value">{{ $fmtScore($summary['lowest_score']) }}</div>
+            <td style="width: 24%;">
+                <div class="kpi-label">Skor Terendah</div>
+                <div class="kpi-value">{{ $fmtScore($summary['lowest_score']) }}</div>
+                <div class="kpi-sub">Area peningkatan</div>
             </td>
-            <td>
-                <div class="summary-label">Total Respons</div>
-                <div class="summary-value">{{ $fmtNumber($summary['total_responses']) }}</div>
+            <td style="width: 24%;">
+                <div class="kpi-label">Total Respons</div>
+                <div class="kpi-value">{{ $fmtNumber($summary['total_responses']) }}</div>
+                <div class="kpi-sub">Evaluasi berstatus terkirim</div>
             </td>
         </tr>
     </table>
+@endsection
 
-    {{-- ── Statistics Table ── --}}
-    <div class="section-title">
+@section('content')
+    <div class="section-heading">
         @if ($reportType === 'evaluation_period')
             Rincian Per Periode Evaluasi
         @else
-            Rincian Per {{ $labelHeader }}
+            Rincian Evaluasi Per {{ $labelHeader }}
         @endif
     </div>
 
-    <table class="report-table">
+    <table class="data-table">
         <thead>
             <tr>
-                <th class="row-number">No</th>
+                <th class="text-center" style="width: 32px;">No</th>
                 @if ($reportType === 'evaluation_period')
-                    <th>Periode</th>
-                    <th>Tahun / Semester</th>
-                    <th>Rentang Tanggal</th>
-                    <th>Status</th>
-                    <th class="text-right">Rata-rata</th>
-                    <th class="text-right">Respons</th>
-                    <th class="text-right">Tingkat Respons</th>
+                    <th style="width: 22%;">Periode</th>
+                    <th style="width: 15%;">Tahun / Semester</th>
+                    <th style="width: 17%;">Rentang Tanggal</th>
+                    <th class="text-center" style="width: 13%;">Status</th>
+                    <th class="text-right" style="width: 9%;">Rata-rata</th>
+                    <th class="text-right" style="width: 11%;">Respons</th>
+                    <th class="text-right" style="width: 9%;">Tingkat</th>
                 @else
                     <th>{{ $labelHeader }}</th>
-                    <th class="text-right">Rata-rata Skor</th>
-                    <th class="text-right">Skor Tertinggi</th>
-                    <th class="text-right">Skor Terendah</th>
-                    <th class="text-right">Total Respons</th>
+                    <th class="text-right" style="width: 13%;">Rata-rata Skor</th>
+                    <th class="text-center" style="width: 14%;">Predikat</th>
+                    <th class="text-right" style="width: 12%;">Skor Tertinggi</th>
+                    <th class="text-right" style="width: 12%;">Skor Terendah</th>
+                    <th class="text-right" style="width: 12%;">Total Respons</th>
                 @endif
             </tr>
         </thead>
         <tbody>
             @forelse ($statistics as $index => $row)
+                @php
+                    $rowPred = $getPredicate($row['average_score'] ?? null);
+                @endphp
                 <tr>
-                    <td class="row-number">{{ $index + 1 }}</td>
+                    <td class="text-center muted">{{ $index + 1 }}</td>
                     @if ($reportType === 'evaluation_period')
-                        <td>{{ $row['label'] }}</td>
+                        <td class="font-bold">{{ $row['label'] }}</td>
                         <td>{{ $row['academic_year'] }} / {{ $row['semester'] }}</td>
-                        <td>{{ $fmtRange($row['start_date'], $row['end_date']) }}</td>
-                        <td>
-                            <span class="badge {{ $row['is_active'] ? 'badge-active' : 'badge-inactive' }}">
-                                {{ $row['is_active'] ? 'Aktif' : 'Tidak Aktif' }}
+                        <td class="muted">{{ $fmtRange($row['start_date'], $row['end_date']) }}</td>
+                        <td class="text-center">
+                            <span class="badge {{ $row['is_active'] ? 'badge-green' : 'badge-neutral' }}">
+                                {{ $row['is_active'] ? 'Aktif' : 'Nonaktif' }}
                             </span>
                             @if ($row['is_locked'])
-                                <span class="badge badge-locked">Terkunci</span>
+                                <span class="badge badge-amber">Terkunci</span>
                             @endif
                         </td>
-                        <td class="text-right score-highlight">{{ $fmtScore($row['average_score']) }}</td>
+                        <td class="text-right {{ $rowPred['scoreClass'] }}">{{ $fmtScore($row['average_score']) }}</td>
                         <td class="text-right">
                             {{ $fmtNumber($row['total_responses']) }} / {{ $fmtNumber($row['expected_responses']) }}
                         </td>
-                        <td class="text-right">{{ $fmtPercent($row['response_rate']) }}</td>
+                        <td class="text-right font-bold">{{ $fmtPercent($row['response_rate']) }}</td>
                     @else
-                        <td>{{ $row['label'] }}</td>
-                        <td class="text-right score-highlight">{{ $fmtScore($row['average_score']) }}</td>
+                        <td class="font-bold">{{ $row['label'] }}</td>
+                        <td class="text-right {{ $rowPred['scoreClass'] }}">{{ $fmtScore($row['average_score']) }}</td>
+                        <td class="text-center">
+                            <span class="badge {{ $rowPred['badge'] }}">{{ $rowPred['label'] }}</span>
+                        </td>
                         <td class="text-right">{{ $fmtScore($row['highest_score']) }}</td>
                         <td class="text-right">{{ $fmtScore($row['lowest_score']) }}</td>
-                        <td class="text-right">{{ $fmtNumber($row['total_responses']) }}</td>
+                        <td class="text-right font-bold">{{ $fmtNumber($row['total_responses']) }}</td>
                     @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ $reportType === 'evaluation_period' ? 8 : 6 }}" class="text-center" style="padding: 20px; color: #94a3b8;">
+                    <td colspan="{{ $reportType === 'evaluation_period' ? 8 : 7 }}" class="empty-cell">
                         Belum ada data laporan evaluasi untuk filter ini.
                     </td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+@endsection
 
-    {{-- ── Footer ── --}}
-    <div class="report-footer">
-        {{ $report['institution'] }} &mdash; Sistem Evaluasi Pembelajaran Madrasah &mdash; {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
-    </div>
-</body>
-</html>
+@section('closing_note', 'Predikat skor: Sangat Baik (>= 4,25), Baik (3,50–4,24), Cukup (2,75–3,49), Perlu Pembinaan (< 2,75). Seluruh data dihitung dari respons evaluasi siswa berstatus terkirim final.')

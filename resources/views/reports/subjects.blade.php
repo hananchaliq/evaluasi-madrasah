@@ -1,91 +1,62 @@
-<!DOCTYPE html>
-<html>
+@extends('reports.layouts.official')
 
-<head>
-   <meta charset="utf-8">
-   <title>Laporan Data Mapel</title>
+@section('title', 'Laporan Data Mata Pelajaran — MAKN Ende')
+@section('doc_title', 'LAPORAN DATA MATA PELAJARAN')
+@section('doc_subtitle', 'Daftar mata pelajaran madrasah beserta kelompok kategori dan total penugasan mengajar')
 
-   <style>
-      body {
-         font-family: DejaVu Sans, sans-serif;
-         font-size: 11px;
-      }
+@section('summary')
+    @php
+        $totalSubjects = $subjects->count();
+        $totalCategories = $subjects->pluck('subject_category_id')->filter()->unique()->count();
+        $totalAssignments = $subjects->sum('teaching_assignments_count');
+    @endphp
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-lead" style="width: 36%;">
+                <div class="kpi-label">Total Mata Pelajaran</div>
+                <div class="kpi-value">{{ number_format($totalSubjects, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Mapel terdaftar di kurikulum</div>
+            </td>
+            <td style="width: 32%;">
+                <div class="kpi-label">Kategori Rumpun</div>
+                <div class="kpi-value">{{ number_format($totalCategories, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Kelompok kategori mapel</div>
+            </td>
+            <td style="width: 32%;">
+                <div class="kpi-label">Total Penugasan</div>
+                <div class="kpi-value">{{ number_format($totalAssignments, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Distribusi mengajar aktif</div>
+            </td>
+        </tr>
+    </table>
+@endsection
 
-      .header {
-         text-align: center;
-         margin-bottom: 20px;
-      }
-
-      .header h2 {
-         margin: 0;
-      }
-
-      .header h3 {
-         margin: 4px 0;
-      }
-
-      .info {
-         margin-bottom: 15px;
-      }
-
-      table {
-         width: 100%;
-         border-collapse: collapse;
-      }
-
-      table th,
-      table td {
-         border: 1px solid #000;
-         padding: 6px;
-      }
-
-      table th {
-         background: #f3f4f6;
-         text-align: center;
-      }
-
-      .text-center {
-         text-align: center;
-      }
-   </style>
-</head>
-
-<body>
-
-   <div class="header">
-      <h2>MAKN ENDE</h2>
-      <h3>Sistem Evaluasi Pembelajaran Madrasah</h3>
-      <strong>LAPORAN DATA MAPEL</strong>
-   </div>
-
-   <div class="info">
-      Tanggal Cetak: {{ $printedAt->format('d F Y H:i') }}
-   </div>
-
-   <table>
-      <thead>
-         <tr>
-            <th>No</th>
-            <th>Nama Mapel</th>
-            <th>Kategori</th>
-         </tr>
-      </thead>
-
-      <tbody>
-         @forelse($subjects as $subject)
+@section('content')
+    <div class="section-heading">Daftar Mata Pelajaran</div>
+    <table class="data-table">
+        <thead>
             <tr>
-               <td class="text-center">{{ $loop->iteration }}</td>
-               <td>{{ $subject->nama }}</td>
-               <td class="text-center">{{ $subject->subjectCategory?->nama ?? '-' }}</td>
+                <th class="text-center" style="width: 40px;">No</th>
+                <th>Nama Mata Pelajaran</th>
+                <th class="text-center" style="width: 26%;">Kategori</th>
+                <th class="text-center" style="width: 18%;">Penugasan</th>
             </tr>
-         @empty
-            <tr>
-               <td colspan="3" class="text-center">Tidak ada data mapel.</td>
-            </tr>
-         @endforelse
-      </tbody>
-   </table>
-
-</body>
-
-</html>
+        </thead>
+        <tbody>
+            @forelse ($subjects as $subject)
+                <tr>
+                    <td class="text-center muted">{{ $loop->iteration }}</td>
+                    <td class="font-bold">{{ $subject->nama }}</td>
+                    <td class="text-center">
+                        <span class="badge badge-neutral">{{ $subject->subjectCategory?->nama ?? '-' }}</span>
+                    </td>
+                    <td class="text-center score-good">{{ number_format($subject->teaching_assignments_count ?? 0, 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4" class="empty-cell">Tidak ada data mata pelajaran pada rentang filter ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+@endsection

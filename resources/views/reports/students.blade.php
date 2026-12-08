@@ -1,112 +1,72 @@
-<!DOCTYPE html>
-<html>
+@extends('reports.layouts.official')
 
-<head>
-   <meta charset="utf-8">
-   <title>Laporan Data Siswa</title>
+@section('title', 'Laporan Data Siswa — MAKN Ende')
+@section('doc_title', 'LAPORAN DATA SISWA')
+@section('doc_subtitle', 'Daftar peserta didik, penempatan kelas, akun portal siswa, dan partisipasi evaluasi')
 
-   <style>
-      body {
-         font-family: DejaVu Sans, sans-serif;
-         font-size: 11px;
-      }
+@section('summary')
+    @php
+        $totalStudents = $students->count();
+        $totalClasses = $students->pluck('kelas_id')->filter()->unique()->count();
+        $totalEvaluations = $students->sum('evaluations_count');
+        $withAccounts = $students->filter(fn ($s) => ! empty($s->user?->email))->count();
+    @endphp
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-lead" style="width: 28%;">
+                <div class="kpi-label">Total Siswa</div>
+                <div class="kpi-value">{{ number_format($totalStudents, 0, ',', '.') }}</div>
+                <div class="kpi-sub">{{ number_format($withAccounts, 0, ',', '.') }} memiliki akun aktif</div>
+            </td>
+            <td style="width: 24%;">
+                <div class="kpi-label">Rombongan Belajar</div>
+                <div class="kpi-value">{{ number_format($totalClasses, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Kelas tercakup</div>
+            </td>
+            <td style="width: 24%;">
+                <div class="kpi-label">Total Evaluasi Diisi</div>
+                <div class="kpi-value">{{ number_format($totalEvaluations, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Seluruh formulir evaluasi</div>
+            </td>
+            <td style="width: 24%;">
+                <div class="kpi-label">Cakupan Akun</div>
+                <div class="kpi-value">{{ $totalStudents > 0 ? number_format(($withAccounts / $totalStudents) * 100, 1, ',', '.') : '0,0' }}%</div>
+                <div class="kpi-sub">Siap masuk portal siswa</div>
+            </td>
+        </tr>
+    </table>
+@endsection
 
-      .header {
-         text-align: center;
-         margin-bottom: 20px;
-      }
-
-      .header h2 {
-         margin: 0;
-      }
-
-      .header h3 {
-         margin: 4px 0;
-      }
-
-      .info {
-         margin-bottom: 15px;
-      }
-
-      table {
-         width: 100%;
-         border-collapse: collapse;
-      }
-
-      table th,
-      table td {
-         border: 1px solid #000;
-         padding: 6px;
-      }
-
-      table th {
-         background: #f3f4f6;
-         text-align: center;
-      }
-
-      .text-center {
-         text-align: center;
-      }
-   </style>
-</head>
-
-<body>
-
-   <div class="header">
-      <h2>MAKN ENDE</h2>
-      <h3>Sistem Evaluasi Pembelajaran Madrasah</h3>
-      <strong>LAPORAN DATA SISWA</strong>
-   </div>
-
-   <div class="info">
-      Tanggal Cetak:
-      {{ $printedAt->format('d F Y H:i') }}
-   </div>
-
-   <table>
-      <thead>
-         <tr>
-            <th width="40">No</th>
-            <th>Nama Siswa</th>
-            <th>NIS</th>
-            <th>Email Login</th>
-            <th>Kelas</th>
-            <th>Evaluasi</th>
-         </tr>
-      </thead>
-
-      <tbody>
-         @forelse($students as $student)
+@section('content')
+    <div class="section-heading">Daftar Lengkap Siswa</div>
+    <table class="data-table">
+        <thead>
             <tr>
-               <td class="text-center">
-                  {{ $loop->iteration }}
-               </td>
-               <td>
-                  {{ $student->nama }}
-               </td>
-               <td>
-                  {{ $student->nis }}
-               </td>
-               <td>
-                  {{ $student->user?->email ?? '-' }}
-               </td>
-               <td class="text-center">
-                  {{ $student->kelas?->nama ?? '-' }}
-               </td>
-               <td class="text-center">
-                  {{ $student->evaluations_count }}
-               </td>
+                <th class="text-center" style="width: 34px;">No</th>
+                <th style="width: 27%;">Nama Siswa</th>
+                <th style="width: 16%;">NIS</th>
+                <th style="width: 28%;">Email Login</th>
+                <th class="text-center" style="width: 14%;">Kelas</th>
+                <th class="text-center" style="width: 10%;">Evaluasi</th>
             </tr>
-         @empty
-            <tr>
-               <td colspan="6" class="text-center">
-                  Tidak ada data siswa.
-               </td>
-            </tr>
-         @endforelse
-      </tbody>
-   </table>
-
-</body>
-
-</html>
+        </thead>
+        <tbody>
+            @forelse ($students as $student)
+                <tr>
+                    <td class="text-center muted">{{ $loop->iteration }}</td>
+                    <td class="font-bold">{{ $student->nama }}</td>
+                    <td>{{ $student->nis ?: '-' }}</td>
+                    <td>{{ $student->user?->email ?? '-' }}</td>
+                    <td class="text-center">
+                        <span class="badge badge-neutral">{{ $student->kelas?->nama ?? '-' }}</span>
+                    </td>
+                    <td class="text-center score-good">{{ number_format($student->evaluations_count ?? 0, 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6" class="empty-cell">Tidak ada data siswa pada rentang filter ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+@endsection

@@ -4,6 +4,11 @@ namespace Tests\Feature\Admin;
 
 use App\Exports\EvaluationResultsExport;
 use App\Exports\StudentsExport;
+use App\Exports\TeachersExport;
+use App\Exports\TemplateExport;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use App\Models\AcademicYear;
 use App\Models\Evaluation;
 use App\Models\EvaluationPeriod;
@@ -346,5 +351,88 @@ class ExportsAndImportsTest extends TestCase
             ])
             ->assertRedirect(route('admin.teaching-assignments.index'));
         $this->assertDatabaseCount('teaching_assignments', 1);
+    }
+
+    public function test_downloaded_two_sheet_excel_template_has_guide_formatting_and_round_trip_imports_cleanly(): void
+    {
+        $config = config('imports.teachers');
+        $rawXlsx = Excel::raw(
+            new TemplateExport($config['title'], $config['template'], $config),
+            \Maatwebsite\Excel\Excel::XLSX,
+        );
+
+        $tmpPath = tempnam(sys_get_temp_dir(), 'tpl_teachers_').'.xlsx';
+        file_put_contents($tmpPath, $rawXlsx);
+
+        try {
+            $spreadsheet = IOFactory::load($tmpPath);
+
+            // Verify 2 sheets: Data Import + Panduan & Contoh
+            $this->assertSame(['Data Import', 'Panduan & Contoh'], $spreadsheet->getSheetNames());
+
+            $dataSheet = $spreadsheet->getSheetByName('Data Import');
+            $this->assertNotNull($dataSheet);
+            $this->assertSame('nama', $dataSheet->getCell('A1')->getValue());
+            $this->assertSame('email', $dataSheet->getCell('B1')->getValue());
+            $this->assertSame('nip', $dataSheet->getCell('C1')->getValue());
+            $this->assertSame('A2', $dataSheet->getFreezePane());
+            $this->assertSame(NumberFormat::FORMAT_TEXT, $dataSheet->getStyle('C2')->getNumberFormat()->getFormatCode());
+
+            // Fill row 2 on Data Import while leaving Sheet 2 ("Panduan & Contoh") untouched
+            $dataSheet->setCellValue('A2', 'Ust. Round Trip');
+            $dataSheet->setCellValue('B2', 'roundtrip.guru@maknende.sch.id');
+            $dataSheet->setCellValueExplicit('C2', '199105152020121007', \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+
+            IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpPath);
+
+            $uploaded = new UploadedFile(
+                $tmpPath,
+                'template_import_teachers.xlsx',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                null,
+                true,
+            );
+
+            $this->actingAs($this->admin)
+                ->post(route('admin.imports.store', 'teachers'), ['file' => $uploaded])
+                ->assertRedirect(route('admin.teachers.index'))
+                ->assertSessionHas('success');
+
+            $this->assertDatabaseHas('teachers', ['nip' => '199105152020121007']);
+            $this->assertDatabaseHas('users', ['email' => 'roundtrip.guru@maknende.sch.id']);
+        } finally {
+            @unlink($tmpPath);
+        }
+    }
+
+    public function test_styled_excel_exports_include_branded_headers_and_dynamic_formulas(): void
+    {
+        $this->seedExportData();
+
+        $rawTeachers = Excel::raw(new TeachersExport(), \Maatwebsite\Excel\Excel::XLSX);
+        $rawEvals = Excel::raw(new EvaluationResultsExport(), \Maatwebsite\Excel\Excel::XLSX);
+
+        $tmpTeachers = tempnam(sys_get_temp_dir(), 'exp_teachers_').'.xlsx';
+        $tmpEvals = tempnam(sys_get_temp_dir(), 'exp_evals_').'.xlsx';
+        file_put_contents($tmpTeachers, $rawTeachers);
+        file_put_contents($tmpEvals, $rawEvals);
+
+        try {
+            $tBook = IOFactory::load($tmpTeachers);
+            $tSheet = $tBook->getActiveSheet();
+            $this->assertStringContainsString('MAKN', (string) $tSheet->getCell('A1')->getValue());
+            $this->assertSame('Nama Guru', $tSheet->getCell('B5')->getValue());
+            $this->assertSame('Guru Export', $tSheet->getCell('B6')->getValue());
+            $this->assertSame('A6', $tSheet->getFreezePane());
+            $this->assertSame('=SUM(E6:E6)', $tSheet->getCell('E7')->getValue());
+
+            $eBook = IOFactory::load($tmpEvals);
+            $eSheet = $eBook->getActiveSheet();
+            $this->assertSame('Anonim', $eSheet->getCell('B6')->getValue());
+            $this->assertStringContainsString('AVERAGEIF', (string) $eSheet->getCell('E7')->getValue());
+        } finally {
+            @unlink($tmpTeachers);
+            @unlink($tmpEvals);
+        }
     }
 }

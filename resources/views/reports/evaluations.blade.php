@@ -1,115 +1,115 @@
-<!DOCTYPE html>
-<html>
+@extends('reports.layouts.official')
 
-<head>
-   <meta charset="utf-8">
-   <title>Laporan Hasil Evaluasi</title>
+@section('title', 'Laporan Hasil Evaluasi — MAKN Ende')
+@section('doc_title', 'LAPORAN HASIL EVALUASI PEMBELAJARAN')
+@section('doc_subtitle', 'Rekapitulasi respons evaluasi pembelajaran siswa dengan perlindungan identitas anonim')
 
-   <style>
-      body {
-         font-family: DejaVu Sans, sans-serif;
-         font-size: 11px;
-      }
+@section('summary')
+    @php
+        $totalEvaluations = $evaluations->count();
+        $submittedItems = $evaluations->where('status', 'submitted');
+        $submittedCount = $submittedItems->count();
+        $draftCount = $evaluations->where('status', 'draft')->count();
+        $avgScore = $submittedCount > 0 ? round((float) $submittedItems->avg('average_score'), 2) : null;
 
-      .header {
-         text-align: center;
-         margin-bottom: 20px;
-      }
+        $predicate = 'Belum ada data';
+        if ($avgScore !== null) {
+            $predicate = $avgScore >= 4.25
+                ? 'Sangat Baik'
+                : ($avgScore >= 3.5 ? 'Baik' : ($avgScore >= 2.75 ? 'Cukup' : 'Perlu Pembinaan'));
+        }
+    @endphp
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-lead" style="width: 28%;">
+                <div class="kpi-label">Rata-rata Skor Terkirim</div>
+                <div class="kpi-value">{{ $avgScore !== null ? number_format($avgScore, 2, ',', '.') : '-' }} <span style="font-size: 9px; font-weight: 400; color: #a1a1aa;">/ 5,00</span></div>
+                <div class="kpi-sub">Predikat: {{ $predicate }}</div>
+            </td>
+            <td style="width: 24%;">
+                <div class="kpi-label">Total Evaluasi</div>
+                <div class="kpi-value">{{ number_format($totalEvaluations, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Seluruh catatan periode</div>
+            </td>
+            <td style="width: 24%;">
+                <div class="kpi-label">Terkirim (Submitted)</div>
+                <div class="kpi-value" style="color: #15803d;">{{ number_format($submittedCount, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Masuk perhitungan skor</div>
+            </td>
+            <td style="width: 24%;">
+                <div class="kpi-label">Draft Tertunda</div>
+                <div class="kpi-value" style="color: {{ $draftCount > 0 ? '#b45309' : '#09090b' }};">{{ number_format($draftCount, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Belum dikirim final</div>
+            </td>
+        </tr>
+    </table>
+@endsection
 
-      .header h2 {
-         margin: 0;
-      }
-
-      .header h3 {
-         margin: 4px 0;
-      }
-
-      .info {
-         margin-bottom: 15px;
-      }
-
-      table {
-         width: 100%;
-         border-collapse: collapse;
-      }
-
-      table th,
-      table td {
-         border: 1px solid #000;
-         padding: 6px;
-      }
-
-      table th {
-         background: #f3f4f6;
-         text-align: center;
-      }
-
-      .text-center {
-         text-align: center;
-      }
-   </style>
-</head>
-
-<body>
-
-   <div class="header">
-      <h2>MAKN ENDE</h2>
-      <h3>Sistem Evaluasi Pembelajaran Madrasah</h3>
-      <strong>LAPORAN HASIL EVALUASI</strong>
-   </div>
-
-   <div class="info">
-      Tanggal Cetak: {{ $printedAt->format('d F Y H:i') }}
-   </div>
-
-   <table>
-      <thead>
-         <tr>
-            <th>No</th>
-            <th>Siswa</th>
-            <th>Guru</th>
-            <th>Mapel</th>
-            <th>Nilai</th>
-            <th>Status</th>
-            <th>Tanggal</th>
-         </tr>
-      </thead>
-
-      <tbody>
-         @forelse($evaluations as $e)
-            @php
-               $subjects = $e->teacher?->teachingAssignments
-                   ?->where('academic_year_id', $e->academic_year_id)
-                   ->where('semester_id', $e->semester_id)
-                   ->when($e->student?->kelas_id, fn($c) => $c->where('kelas_id', $e->student->kelas_id))
-                   ->pluck('subject.nama')
-                   ->filter()
-                   ->unique()
-                   ->join(', ') ?: '-';
-
-               $studentLabel = $e->evaluationPeriod?->is_anonymous
-                   ? 'Anonim'
-                   : ($e->student?->nama ?? '-');
-            @endphp
+@section('content')
+    <div class="section-heading">Rincian Catatan Evaluasi</div>
+    <table class="data-table">
+        <thead>
             <tr>
-               <td class="text-center">{{ $loop->iteration }}</td>
-               <td>{{ $studentLabel }}</td>
-               <td>{{ $e->teacher?->nama ?? '-' }}</td>
-               <td>{{ $subjects }}</td>
-               <td class="text-center">{{ $e->average_score ?? 0 }}</td>
-               <td class="text-center">{{ $e->status }}</td>
-               <td class="text-center">
-                  {{ ($e->submitted_at ?? $e->created_at)?->format('d/m/Y H:i') ?? '-' }}
-               </td>
+                <th class="text-center" style="width: 30px;">No</th>
+                <th style="width: 15%;">Responden</th>
+                <th style="width: 23%;">Guru</th>
+                <th style="width: 23%;">Mata Pelajaran</th>
+                <th class="text-right" style="width: 10%;">Skor</th>
+                <th class="text-center" style="width: 11%;">Status</th>
+                <th class="text-center" style="width: 13%;">Tanggal</th>
             </tr>
-         @empty
-            <tr>
-               <td colspan="7" class="text-center">Tidak ada data evaluasi.</td>
-            </tr>
-         @endforelse
-      </tbody>
-   </table>
+        </thead>
+        <tbody>
+            @forelse ($evaluations as $e)
+                @php
+                    $subjects = $e->teacher?->teachingAssignments
+                        ?->where('academic_year_id', $e->academic_year_id)
+                        ->where('semester_id', $e->semester_id)
+                        ->when($e->student?->kelas_id, fn ($c) => $c->where('kelas_id', $e->student->kelas_id))
+                        ->pluck('subject.nama')
+                        ->filter()
+                        ->unique()
+                        ->join(', ') ?: '-';
 
-</body>
+                    $studentLabel = $e->evaluationPeriod?->is_anonymous
+                        ? 'Anonim'
+                        : ($e->student?->nama ?? '-');
 
-</html>
+                    $score = $e->average_score !== null ? (float) $e->average_score : null;
+                    $scoreClass = $score === null
+                        ? 'muted'
+                        : ($score >= 4.0 ? 'score-good' : ($score >= 3.0 ? 'score-mid' : 'score-low'));
+                @endphp
+                <tr>
+                    <td class="text-center muted">{{ $loop->iteration }}</td>
+                    <td>
+                        @if ($e->evaluationPeriod?->is_anonymous)
+                            <span class="badge badge-neutral">Anonim</span>
+                        @else
+                            {{ $studentLabel }}
+                        @endif
+                    </td>
+                    <td class="font-bold">{{ $e->teacher?->nama ?? '-' }}</td>
+                    <td>{{ $subjects }}</td>
+                    <td class="text-right {{ $scoreClass }}">
+                        {{ $score !== null ? number_format($score, 2, ',', '.') : '-' }}
+                    </td>
+                    <td class="text-center">
+                        <span class="badge {{ $e->status === 'submitted' ? 'badge-green' : 'badge-amber' }}">
+                            {{ $e->status === 'submitted' ? 'Terkirim' : 'Draft' }}
+                        </span>
+                    </td>
+                    <td class="text-center muted">
+                        {{ ($e->submitted_at ?? $e->created_at)?->format('d/m/Y H:i') ?? '-' }}
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="empty-cell">Tidak ada data evaluasi pada rentang filter ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+@endsection
+
+@section('closing_note', 'Pada periode dengan mode anonim aktif, identitas siswa disembunyikan secara otomatis sebagai "Anonim" untuk menjamin objektivitas dan kerahasiaan responden.')

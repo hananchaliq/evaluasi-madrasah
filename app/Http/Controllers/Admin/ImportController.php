@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exports\TemplateExport;
 use App\Http\Controllers\Controller;
+use App\Imports\FirstSheetOnlyImport;
 use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ class ImportController extends Controller
         return inertia('Admin/Imports/Show', [
             'type' => $type,
             'title' => $config['title'],
+            'description' => $config['description'] ?? null,
+            'columns' => $config['columns'] ?? [],
+            'notes' => $config['notes'] ?? [],
         ]);
     }
 
@@ -45,7 +49,7 @@ class ImportController extends Controller
 
         try {
             $import = new ($config['class']);
-            Excel::import($import, $request->file('file'));
+            Excel::import(new FirstSheetOnlyImport($import), $request->file('file'));
 
             $inserted = $import->inserted ?? 0;
             $skipped = $import->skipped ?? 0;
@@ -101,7 +105,7 @@ class ImportController extends Controller
         $fileName = 'template_import_'.str($type)->slug().'.xlsx';
 
         return Excel::download(
-            new TemplateExport($config['title'], $config['template']),
+            new TemplateExport($config['title'], $config['template'], $config),
             $fileName,
         );
     }

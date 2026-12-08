@@ -1,89 +1,62 @@
-<!DOCTYPE html>
-<html>
+@extends('reports.layouts.official')
 
-<head>
-   <meta charset="utf-8">
-   <title>Laporan Data Kelas</title>
+@section('title', 'Laporan Data Kelas — MAKN Ende')
+@section('doc_title', 'LAPORAN DATA KELAS')
+@section('doc_subtitle', 'Rekapitulasi rombongan belajar, tingkatan kelas, dan jumlah peserta didik per kelas')
 
-   <style>
-      body {
-         font-family: DejaVu Sans, sans-serif;
-         font-size: 11px;
-      }
+@section('summary')
+    @php
+        $totalClasses = $classes->count();
+        $totalLevels = $classes->pluck('tingkatan_id')->filter()->unique()->count();
+        $totalStudents = $classes->sum('students_count');
+    @endphp
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-lead" style="width: 36%;">
+                <div class="kpi-label">Total Rombongan Belajar</div>
+                <div class="kpi-value">{{ number_format($totalClasses, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Kelas terdaftar di sistem</div>
+            </td>
+            <td style="width: 32%;">
+                <div class="kpi-label">Jumlah Tingkatan</div>
+                <div class="kpi-value">{{ number_format($totalLevels, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Kelompok tingkat kelas</div>
+            </td>
+            <td style="width: 32%;">
+                <div class="kpi-label">Total Siswa</div>
+                <div class="kpi-value">{{ number_format($totalStudents, 0, ',', '.') }}</div>
+                <div class="kpi-sub">Tersebar di seluruh rombel</div>
+            </td>
+        </tr>
+    </table>
+@endsection
 
-      .header {
-         text-align: center;
-         margin-bottom: 20px;
-      }
-
-      .header h2 {
-         margin: 0;
-      }
-
-      .header h3 {
-         margin: 4px 0;
-      }
-
-      .info {
-         margin-bottom: 15px;
-      }
-
-      table {
-         width: 100%;
-         border-collapse: collapse;
-      }
-
-      table th,
-      table td {
-         border: 1px solid #000;
-         padding: 6px;
-      }
-
-      table th {
-         background: #f3f4f6;
-         text-align: center;
-      }
-
-      .text-center {
-         text-align: center;
-      }
-   </style>
-</head>
-
-<body>
-
-   <div class="header">
-      <h2>MAKN ENDE</h2>
-      <h3>Sistem Evaluasi Pembelajaran Madrasah</h3>
-      <strong>LAPORAN DATA KELAS</strong>
-   </div>
-
-   <div class="info">
-      Tanggal Cetak: {{ $printedAt->format('d F Y H:i') }}
-   </div>
-
-   <table>
-      <thead>
-         <tr>
-            <th width="40">No</th>
-            <th>Nama Kelas</th>
-         </tr>
-      </thead>
-
-      <tbody>
-         @forelse($classes as $class)
+@section('content')
+    <div class="section-heading">Daftar Rombongan Belajar</div>
+    <table class="data-table">
+        <thead>
             <tr>
-               <td class="text-center">{{ $loop->iteration }}</td>
-               <td>{{ $class->nama }}</td>
+                <th class="text-center" style="width: 40px;">No</th>
+                <th>Nama Kelas</th>
+                <th class="text-center" style="width: 22%;">Tingkatan</th>
+                <th class="text-center" style="width: 22%;">Jumlah Siswa</th>
             </tr>
-         @empty
-            <tr>
-               <td colspan="2" class="text-center">Tidak ada data kelas.</td>
-            </tr>
-         @endforelse
-      </tbody>
-   </table>
-
-</body>
-
-</html>
+        </thead>
+        <tbody>
+            @forelse ($classes as $class)
+                <tr>
+                    <td class="text-center muted">{{ $loop->iteration }}</td>
+                    <td class="font-bold">{{ $class->nama }}</td>
+                    <td class="text-center">
+                        <span class="badge badge-neutral">{{ $class->tingkatan?->nama ?? '-' }}</span>
+                    </td>
+                    <td class="text-center score-good">{{ number_format($class->students_count ?? 0, 0, ',', '.') }} Siswa</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4" class="empty-cell">Tidak ada data kelas pada rentang filter ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+@endsection
