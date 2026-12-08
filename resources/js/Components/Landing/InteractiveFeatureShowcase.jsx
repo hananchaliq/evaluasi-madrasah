@@ -1,20 +1,20 @@
+import LikertScalePicker, {
+    LIKERT_SPECTRUM,
+    LIKERT_TRACK_GRADIENT,
+    LikertMoodIcon,
+    getSpectrumItem,
+} from "@/Components/StudentEvaluations/LikertScalePicker";
 import { useState } from "react";
 import {
+    HiOutlineArrowPath,
     HiOutlineBookOpen,
     HiOutlineChartBar,
     HiOutlineCheckCircle,
     HiOutlineClipboardDocumentCheck,
     HiOutlineDocumentArrowDown,
+    HiOutlinePaperAirplane,
     HiOutlineShieldCheck,
 } from "react-icons/hi2";
-
-const LIKERT_OPTIONS = [
-    { score: 1, short: "STS", label: "Sangat Tidak Setuju" },
-    { score: 2, short: "TS", label: "Tidak Setuju" },
-    { score: 3, short: "N", label: "Netral" },
-    { score: 4, short: "S", label: "Setuju" },
-    { score: 5, short: "SS", label: "Sangat Setuju" },
-];
 
 const DEMO_QUESTIONS = [
     {
@@ -33,7 +33,7 @@ const FEATURES = [
         tag: "01 · Instrumen Objektif",
         title: "Simulasi Kuesioner Anonim Skala 1–5",
         summary:
-            "Siswa mengisi penilaian secara cepat dengan simpan draft otomatis dan perlindungan anonimitas penuh.",
+            "Siswa menilai lewat lingkaran ekspresi interaktif bergradasi warna dengan simpan draft otomatis dan perlindungan anonimitas penuh.",
         icon: HiOutlineClipboardDocumentCheck,
     },
     {
@@ -81,20 +81,41 @@ const ANALYTICS_VIEWS = {
 };
 
 function getPredicate(avg) {
-    if (avg >= 4.25) return { label: "Sangat Baik", color: "text-green-400 dark:text-green-700" };
-    if (avg >= 3.5) return { label: "Baik", color: "text-green-400 dark:text-green-700" };
-    if (avg >= 2.75) return { label: "Cukup", color: "text-amber-400 dark:text-amber-700" };
-    return { label: "Perlu Pembinaan", color: "text-red-400 dark:text-red-700" };
+    if (avg >= 4.25) return { label: "Sangat Baik", spectrumScore: 5 };
+    if (avg >= 3.5) return { label: "Baik", spectrumScore: 4 };
+    if (avg >= 2.75) return { label: "Cukup", spectrumScore: 3 };
+    if (avg >= 1.75) return { label: "Kurang", spectrumScore: 2 };
+    return { label: "Perlu Pembinaan", spectrumScore: 1 };
 }
 
 export default function InteractiveFeatureShowcase() {
     const [activeFeature, setActiveFeature] = useState("likert");
     const [demoScores, setDemoScores] = useState({ q1: 5, q2: 4 });
+    const [simState, setSimState] = useState("idle"); // idle | draft | submitted
     const [analyticsDim, setAnalyticsDim] = useState("teacher");
 
     const avgScore = (demoScores.q1 + demoScores.q2) / 2;
     const avgPct = Math.round((avgScore / 5) * 100);
     const pred = getPredicate(avgScore);
+    const avgMood = getSpectrumItem(pred.spectrumScore);
+
+    const handleScoreChange = (qid, score) => {
+        setDemoScores((prev) => ({ ...prev, [qid]: score }));
+        if (simState !== "idle") setSimState("idle");
+    };
+
+    const handleSaveDraft = () => {
+        setSimState("draft");
+    };
+
+    const handleSubmitDemo = () => {
+        setSimState("submitted");
+    };
+
+    const handleResetDemo = () => {
+        setDemoScores({ q1: 5, q2: 4 });
+        setSimState("idle");
+    };
 
     return (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
@@ -148,103 +169,222 @@ export default function InteractiveFeatureShowcase() {
             <div className="lg:col-span-7">
                 <div
                     key={activeFeature}
-                    className="motion-enter flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#121215] sm:p-7"
+                    className="motion-enter flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#121215] sm:p-7"
                 >
                     {activeFeature === "likert" && (
-                        <div className="space-y-5">
+                        <div className="space-y-4">
+                            {/* Dynamic Header with Live Animated Mood Orb */}
                             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4 dark:border-zinc-800">
                                 <div>
                                     <span className="text-xs font-semibold text-green-700 dark:text-green-500">
-                                        Coba Klik Langsung Skala 1–5
+                                        Coba Klik Lingkaran Ekspresi 1–5
                                     </span>
                                     <h4 className="font-display mt-0.5 text-lg font-bold text-zinc-950 dark:text-white">
                                         Simulasi Formulir Evaluasi Siswa
                                     </h4>
                                 </div>
-                                <div className="rounded-lg bg-[#111113] px-3.5 py-2 text-right text-white dark:bg-zinc-50 dark:text-zinc-950">
-                                    <div className="text-[10px] opacity-75">
-                                        Rerata Simulasi
-                                    </div>
-                                    <div className="num-clean text-lg font-extrabold leading-tight">
-                                        {avgScore.toFixed(2).replace(".", ",")}
-                                        <span className="ml-1 text-[11px] font-medium opacity-60">
-                                            / 5,00
-                                        </span>
-                                    </div>
-                                    <div
-                                        className={`text-[10px] font-semibold ${pred.color}`}
-                                    >
-                                        {pred.label}
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div className="space-y-4">
-                                {DEMO_QUESTIONS.map((q, idx) => (
-                                    <div
-                                        key={q.id}
-                                        className="rounded-xl border border-zinc-200 bg-[#F7F7F7] p-4 dark:border-zinc-800 dark:bg-[#18181D]"
+                                {/* Live Animated Mood Score Capsule */}
+                                <div className="flex items-center gap-3 rounded-xl bg-[#111113] px-3.5 py-2 text-white dark:bg-zinc-50 dark:text-zinc-950">
+                                    <span
+                                        key={`avg-orb-${avgMood.score}`}
+                                        className="likert-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
+                                        style={{
+                                            background: avgMood.gradient,
+                                            boxShadow: avgMood.glow,
+                                        }}
                                     >
-                                        <p className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
-                                            <span className="mr-2 text-green-700 dark:text-green-500">
-                                                0{idx + 1}.
+                                        <LikertMoodIcon
+                                            score={avgMood.score}
+                                            className="h-6 w-6"
+                                            animated
+                                        />
+                                    </span>
+                                    <div className="text-right">
+                                        <div className="text-[10px] opacity-70">
+                                            Rerata Simulasi
+                                        </div>
+                                        <div className="num-clean text-lg font-extrabold leading-tight">
+                                            {avgScore
+                                                .toFixed(2)
+                                                .replace(".", ",")}
+                                            <span className="ml-1 text-[11px] font-medium opacity-60">
+                                                / 5,00
                                             </span>
-                                            {q.text}
-                                        </p>
-                                        <div className="mt-3 grid grid-cols-5 gap-1.5">
-                                            {LIKERT_OPTIONS.map((opt) => {
-                                                const selected =
-                                                    demoScores[q.id] ===
-                                                    opt.score;
-                                                return (
-                                                    <button
-                                                        key={opt.score}
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setDemoScores(
-                                                                (prev) => ({
-                                                                    ...prev,
-                                                                    [q.id]: opt.score,
-                                                                }),
-                                                            )
-                                                        }
-                                                        className={`motion-press flex cursor-pointer flex-col items-center justify-center rounded-lg border px-1 py-2 text-center transition-colors ${
-                                                            selected
-                                                                ? "border-green-700 bg-green-700 text-white dark:border-green-600 dark:bg-green-600"
-                                                                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:bg-[#121215] dark:text-zinc-300 dark:hover:border-zinc-500"
-                                                        }`}
-                                                    >
-                                                        <span className="num-clean text-sm font-bold leading-none">
-                                                            {opt.score}
-                                                        </span>
-                                                        <span className="mt-1 text-[10px] font-medium opacity-85">
-                                                            {opt.short}
-                                                        </span>
-                                                    </button>
-                                                );
-                                            })}
+                                        </div>
+                                        <div
+                                            className="text-[10.5px] font-bold"
+                                            style={{ color: avgMood.solid }}
+                                        >
+                                            {pred.label}
                                         </div>
                                     </div>
-                                ))}
+                                </div>
                             </div>
 
-                            <div>
-                                <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-                                    <span className="inline-flex items-center gap-1.5 font-medium">
-                                        <HiOutlineShieldCheck className="h-4 w-4 text-green-700 dark:text-green-500" />
-                                        Jawaban siswa tersimpan otomatis dengan
-                                        mode anonim
-                                    </span>
-                                    <span className="font-bold tabular-nums text-zinc-900 dark:text-white">
-                                        {avgPct}%
-                                    </span>
+                            {/* Spectrum Micro-Legend Strip */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F7F7] px-3 py-2 text-[11px] dark:bg-[#17171C]">
+                                <span className="font-medium text-zinc-500 dark:text-zinc-400">
+                                    Spektrum Warna:
+                                </span>
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    {LIKERT_SPECTRUM.map((item) => (
+                                        <span
+                                            key={item.score}
+                                            className="inline-flex items-center gap-1 font-semibold text-zinc-700 dark:text-zinc-300"
+                                        >
+                                            <span
+                                                className="h-2.5 w-2.5 rounded-full"
+                                                style={{
+                                                    background: item.gradient,
+                                                }}
+                                            />
+                                            <span>{item.short}</span>
+                                        </span>
+                                    ))}
                                 </div>
-                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                                    <div
-                                        className="h-full rounded-full bg-green-600 transition-all duration-300 dark:bg-green-500"
-                                        style={{ width: `${avgPct}%` }}
-                                    />
+                            </div>
+
+                            {/* Interactive Circular Question Cards */}
+                            <div className="space-y-3.5">
+                                {DEMO_QUESTIONS.map((q, idx) => {
+                                    const current = getSpectrumItem(
+                                        demoScores[q.id],
+                                    );
+                                    return (
+                                        <div
+                                            key={q.id}
+                                            className="relative overflow-hidden rounded-xl border border-zinc-200 bg-[#F7F7F7]/80 p-4 pl-5 transition-colors dark:border-zinc-800 dark:bg-[#17171C]"
+                                        >
+                                            {/* Left mood-colored live accent bar */}
+                                            <span
+                                                aria-hidden="true"
+                                                className="absolute inset-y-0 left-0 w-1 transition-colors duration-300"
+                                                style={{
+                                                    backgroundColor:
+                                                        current.solid,
+                                                }}
+                                            />
+
+                                            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                                                <p className="flex-1 text-[13px] font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
+                                                    <span
+                                                        className="num-clean mr-2 font-extrabold"
+                                                        style={{
+                                                            color: current.solid,
+                                                        }}
+                                                    >
+                                                        0{idx + 1}.
+                                                    </span>
+                                                    {q.text}
+                                                </p>
+                                            </div>
+
+                                            <LikertScalePicker
+                                                name={`landing_sim_${q.id}`}
+                                                value={demoScores[q.id]}
+                                                onChange={(score) =>
+                                                    handleScoreChange(
+                                                        q.id,
+                                                        score,
+                                                    )
+                                                }
+                                                size="sm"
+                                                ariaLabel={q.text}
+                                            />
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Spectrum Progress + Interactive Draft / Submit Bar */}
+                            <div className="space-y-3 pt-1">
+                                <div>
+                                    <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                                        <span className="inline-flex items-center gap-1.5 font-medium">
+                                            <HiOutlineShieldCheck className="h-4 w-4 text-green-700 dark:text-green-500" />
+                                            Mode anonim aktif · identitas tidak
+                                            ditampilkan
+                                        </span>
+                                        <span className="num-clean font-bold text-zinc-900 dark:text-white">
+                                            {avgPct}%
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                                        <div
+                                            className="h-full rounded-full transition-all duration-400"
+                                            style={{
+                                                width: `${avgPct}%`,
+                                                background:
+                                                    LIKERT_TRACK_GRADIENT,
+                                            }}
+                                        />
+                                    </div>
                                 </div>
+
+                                {simState === "submitted" ? (
+                                    <div className="motion-enter flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-xs">
+                                        <div className="flex items-center gap-2.5">
+                                            <HiOutlineCheckCircle className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400" />
+                                            <div>
+                                                <p className="font-bold text-zinc-950 dark:text-white">
+                                                    Simulasi Evaluasi Terkirim Anonim!
+                                                </p>
+                                                <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                                                    Skor rerata{" "}
+                                                    <strong>
+                                                        {avgScore
+                                                            .toFixed(2)
+                                                            .replace(".", ",")}
+                                                    </strong>{" "}
+                                                    ({pred.label}) langsung masuk
+                                                    agregasi guru.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={handleResetDemo}
+                                            className="motion-press inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#121215] dark:text-zinc-100"
+                                        >
+                                            <HiOutlineArrowPath className="h-3.5 w-3.5" />
+                                            Ulangi
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                        <div className="text-[11.5px] font-medium text-zinc-500 dark:text-zinc-400">
+                                            {simState === "draft" ? (
+                                                <span className="motion-fade inline-flex items-center gap-1.5 font-semibold text-green-700 dark:text-green-400">
+                                                    <HiOutlineCheckCircle className="h-4 w-4" />
+                                                    Draft simulasi tersimpan
+                                                </span>
+                                            ) : (
+                                                <span>
+                                                    Coba tekan tombol di samping
+                                                    seperti siswa asli
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={handleSaveDraft}
+                                                className="motion-press inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-300 bg-white px-3.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#18181D] dark:text-zinc-100 dark:hover:bg-zinc-800"
+                                            >
+                                                Simpan Draft
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleSubmitDemo}
+                                                className="motion-press inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-green-700 px-4 text-xs font-semibold text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700"
+                                            >
+                                                <HiOutlinePaperAirplane className="h-3.5 w-3.5" />
+                                                <span>Kirim Simulasi</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}

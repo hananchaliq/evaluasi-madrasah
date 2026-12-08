@@ -1,4 +1,5 @@
 import ApplicationLogo from "@/Components/ApplicationLogo";
+import HeroAnimatedBackdrop from "@/Components/Landing/HeroAnimatedBackdrop";
 import HeroProductShowcase from "@/Components/Landing/HeroProductShowcase";
 import InteractiveFeatureShowcase from "@/Components/Landing/InteractiveFeatureShowcase";
 import LembagaLogo from "@/Components/LembagaLogo";
@@ -157,10 +158,26 @@ export default function Welcome({ auth }) {
     const workflowParallax = useElementParallax(workflowRef, 0.09, 36);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openFaq, setOpenFaq] = useState(0);
+    const [heroMouse, setHeroMouse] = useState({ x: 64, y: 36, active: false });
 
-    const heroGridShift = reducedMotion ? 0 : Math.min(80, scrollY * 0.16);
     const ctaHref = auth?.user ? route("dashboard") : route("login");
     const ctaLabel = auth?.user ? "Buka Dashboard" : "Masuk Sistem";
+
+    const handleHeroPointerMove = (e) => {
+        if (reducedMotion) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        setHeroMouse({
+            x: Number(x.toFixed(1)),
+            y: Number(y.toFixed(1)),
+            active: true,
+        });
+    };
+
+    const handleHeroPointerLeave = () => {
+        setHeroMouse((prev) => ({ ...prev, active: false }));
+    };
 
     return (
         <>
@@ -263,15 +280,17 @@ export default function Welcome({ auth }) {
                 </header>
 
                 <main>
-                    {/* BAND 1: PARALLAX EDITORIAL HERO WITH LIVE INTERACTIVE SHOWCASE */}
-                    <section className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
-                        {/* Subtle Architectural Parallax Grid Backdrop */}
-                        <div
-                            aria-hidden="true"
-                            style={{
-                                transform: `translate3d(0, ${heroGridShift}px, 0)`,
-                            }}
-                            className="makn-arch-grid pointer-events-none absolute -inset-x-8 -top-16 bottom-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,#000_55%,transparent_100%)]"
+                    {/* BAND 1: LIVING PARALLAX EDITORIAL HERO WITH LIVE INTERACTIVE SHOWCASE */}
+                    <section
+                        onMouseMove={handleHeroPointerMove}
+                        onMouseLeave={handleHeroPointerLeave}
+                        className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800"
+                    >
+                        {/* Living Layered Parallax Architectural Backdrop */}
+                        <HeroAnimatedBackdrop
+                            scrollY={scrollY}
+                            reducedMotion={reducedMotion}
+                            mouse={heroMouse}
                         />
 
                         <div className="relative mx-auto max-w-[1200px] px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20">

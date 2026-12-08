@@ -3,6 +3,11 @@ import {
     EvaluationQuestionList,
 } from "@/Components/StudentEvaluations/EvaluationQuestionList";
 import EvaluationScaleLegend from "@/Components/StudentEvaluations/EvaluationScaleLegend";
+import {
+    LIKERT_TRACK_GRADIENT,
+    LikertMoodIcon,
+    getSpectrumItem,
+} from "@/Components/StudentEvaluations/LikertScalePicker";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
 import { useMemo, useState } from "react";
@@ -56,6 +61,15 @@ export default function EvaluationForm({
         totalQuestions > 0
             ? Math.round((answeredCount / totalQuestions) * 100)
             : 0;
+
+    const liveAvgMood = useMemo(() => {
+        const scored = data.answers
+            .map((a) => Number(a.score))
+            .filter((n) => n >= 1 && n <= 5);
+        if (scored.length === 0) return null;
+        const avg = scored.reduce((s, n) => s + n, 0) / scored.length;
+        return getSpectrumItem(avg);
+    }, [data.answers]);
 
     const updateAnswer = (questionId, score) => {
         setData(
@@ -210,19 +224,41 @@ export default function EvaluationForm({
                         </div>
 
                         <div className="flex flex-col justify-between gap-3 bg-[#111113] p-5 text-white dark:bg-zinc-50 dark:text-zinc-950 sm:col-span-5 sm:p-6">
-                            <div className="flex items-baseline justify-between">
-                                <span className="text-xs opacity-75">
-                                    Terjawab
-                                </span>
-                                <span className="num-clean text-xl font-extrabold">
-                                    {answeredCount} / {totalQuestions}
-                                </span>
+                            <div className="flex items-center justify-between gap-3">
+                                <div>
+                                    <span className="text-xs opacity-75">
+                                        Terjawab
+                                    </span>
+                                    <div className="num-clean text-xl font-extrabold leading-tight">
+                                        {answeredCount} / {totalQuestions}
+                                    </div>
+                                </div>
+                                {liveAvgMood && (
+                                    <span
+                                        key={`form-mood-${liveAvgMood.score}`}
+                                        title={`Kecenderungan saat ini: ${liveAvgMood.label}`}
+                                        className="likert-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
+                                        style={{
+                                            background: liveAvgMood.gradient,
+                                            boxShadow: liveAvgMood.glow,
+                                        }}
+                                    >
+                                        <LikertMoodIcon
+                                            score={liveAvgMood.score}
+                                            className="h-6 w-6"
+                                            animated
+                                        />
+                                    </span>
+                                )}
                             </div>
                             <div>
-                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20 dark:bg-zinc-950/15">
+                                <div className="h-2 w-full overflow-hidden rounded-full bg-white/20 dark:bg-zinc-950/15">
                                     <div
-                                        className="h-full rounded-full bg-green-500 transition-all duration-300 dark:bg-green-600"
-                                        style={{ width: `${answerProgress}%` }}
+                                        className="h-full rounded-full transition-all duration-300"
+                                        style={{
+                                            width: `${answerProgress}%`,
+                                            background: LIKERT_TRACK_GRADIENT,
+                                        }}
                                     />
                                 </div>
                                 <p className="num-clean mt-1.5 text-[11.5px] opacity-75">
