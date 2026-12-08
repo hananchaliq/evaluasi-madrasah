@@ -1,208 +1,206 @@
+import ApplicationLogo from "@/Components/ApplicationLogo";
+import LembagaLogo from "@/Components/LembagaLogo";
+import ThemeToggle from "@/Components/ThemeToggle";
 import { Head, Link } from "@inertiajs/react";
-import {
-    HiOutlineAcademicCap,
-    HiOutlineClipboardDocumentCheck,
-    HiOutlineChartBar,
-    HiOutlineShieldCheck,
-    HiOutlineUserGroup,
-    HiOutlineDocumentArrowDown,
-} from "react-icons/hi2";
 
 export default function Welcome({ auth }) {
     return (
         <>
-            <Head title="Evaluasi Pembelajaran Madrasah" />
-            <div className="bg-gray-50 text-slate-800 dark:bg-zinc-950 dark:text-zinc-200 min-h-screen">
-                {/* Background Efek Estetik */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] bg-gradient-to-b from-emerald-500/10 via-transparent to-transparent pointer-events-none dark:from-emerald-500/5" />
-
-                <div className="relative flex min-h-screen flex-col items-center justify-center selection:bg-emerald-600 selection:text-white">
-                    <div className="relative w-full max-w-2xl px-6 lg:max-w-7xl">
-                        {/* HEADER & NAVIGASI */}
-                        <header className="grid grid-cols-2 items-center gap-2 py-10 lg:grid-cols-3 border-b border-zinc-200 dark:border-zinc-800">
-                            <div className="flex items-center gap-3 lg:col-start-1">
-                                <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
-                                    <HiOutlineAcademicCap className="size-6" />
-                                </div>
-                                <span className="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">
-                                    E-Evaluasi{" "}
-                                    <span className="text-emerald-600">
-                                        Madrasah
-                                    </span>
-                                </span>
+            <Head title="Evaluasi Pembelajaran — MAKN Ende" />
+            <div className="min-h-screen bg-white text-zinc-950 transition-colors duration-200 dark:bg-[#0A0A0B] dark:text-zinc-50">
+                <div className="motion-enter mx-auto max-w-[1180px] px-5 sm:px-8">
+                    {/* HEADER */}
+                    <header className="flex h-[76px] items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800">
+                        <Link href="/" className="flex items-center gap-3">
+                            <div className="flex items-center gap-1.5">
+                                <ApplicationLogo className="h-8 w-auto sm:h-9" />
+                                <LembagaLogo className="h-8 w-auto sm:h-9" />
                             </div>
+                            <div className="min-w-0">
+                                <div className="font-display text-sm font-bold tracking-tight text-zinc-950 dark:text-white sm:text-[15.5px]">
+                                    Evaluasi Pembelajaran
+                                </div>
+                                <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                                    MAKN Ende
+                                </div>
+                            </div>
+                        </Link>
 
-                            <nav className="-mx-3 flex flex-1 justify-end lg:col-start-3">
-                                {auth.user ? (
-                                    <Link
-                                        href={route("dashboard")}
-                                        className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                                    >
-                                        Masuk Dashboard
-                                    </Link>
-                                ) : (
-                                    <div className="flex gap-2">
+                        <nav className="flex items-center gap-2.5">
+                            <ThemeToggle />
+                            {auth?.user ? (
+                                <Link
+                                    href={route("dashboard")}
+                                    className="motion-press inline-flex h-9 items-center justify-center rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 dark:bg-green-600 dark:hover:bg-green-700"
+                                >
+                                    Masuk Dashboard
+                                </Link>
+                            ) : (
+                                <Link
+                                    href={route("login")}
+                                    className="motion-press inline-flex h-9 items-center justify-center rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 dark:bg-green-600 dark:hover:bg-green-700"
+                                >
+                                    Masuk Portal
+                                </Link>
+                            )}
+                        </nav>
+                    </header>
+
+                    {/* HERO: 60% WHITE/CARBON EDITORIAL + 30% SOLID BLACK SPEC PANEL + 10% GREEN CTA */}
+                    <main>
+                        <section className="grid grid-cols-1 items-stretch gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
+                            <div className="flex flex-col justify-center lg:col-span-7">
+                                <p className="text-[13px] font-semibold text-green-700 dark:text-green-500">
+                                    Madrasah Aliyah Kejuruan Negeri Ende
+                                </p>
+                                <h1 className="font-display mt-2.5 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-[42px]">
+                                    Penilaian Mutu Pembelajaran yang Objektif
+                                    dan Terukur.
+                                </h1>
+                                <p className="mt-4 max-w-[540px] text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                    Portal resmi evaluasi pembelajaran MAKN Ende
+                                    untuk pengisian kuesioner siswa secara
+                                    anonim, pemantauan partisipasi kelas, serta
+                                    rekap analitik multi-dimensi bagi guru dan
+                                    pimpinan madrasah.
+                                </p>
+
+                                <div className="mt-7 flex flex-wrap items-center gap-3">
+                                    {auth?.user ? (
+                                        <Link
+                                            href={route("dashboard")}
+                                            className="motion-press inline-flex h-11 items-center justify-center rounded-lg bg-green-700 px-6 text-sm font-semibold text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700"
+                                        >
+                                            Buka Dashboard Anda
+                                        </Link>
+                                    ) : (
                                         <Link
                                             href={route("login")}
-                                            className="rounded-xl px-4 py-2 text-sm font-medium text-zinc-700 transition hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+                                            className="motion-press inline-flex h-11 items-center justify-center rounded-lg bg-green-700 px-6 text-sm font-semibold text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700"
                                         >
-                                            Log in
+                                            Masuk ke Sistem
                                         </Link>
-                                        <Link
-                                            href={route("register")}
-                                            className="rounded-xl bg-emerald-600/10 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20"
-                                        >
-                                            Daftar
-                                        </Link>
-                                    </div>
-                                )}
-                            </nav>
-                        </header>
-
-                        {/* HERO SECTION */}
-                        <div className="text-center mt-16 max-w-3xl mx-auto space-y-4">
-                            <h1 className="text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-5xl">
-                                Mewujudkan Evaluasi Madrasah yang{" "}
-                                <span className="text-emerald-600">
-                                    Akuntabel & Modern
-                                </span>
-                            </h1>
-                            <p className="text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                Selamat datang di Platform Evaluasi Pembelajaran
-                                Madrasah. Solusi digital terintegrasi untuk
-                                mempermudah Guru dalam mengelola asesmen dan
-                                membantu Siswa mencapai potensi akademik
-                                terbaiknya.
-                            </p>
-                        </div>
-
-                        {/* MAIN CONTENT / KELEBIHAN */}
-                        <main className="mt-16 mb-20">
-                            <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-                                {/* KARTU UTAMA: UNTUK GURU */}
-                                <div className="flex flex-col items-start gap-6 overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-200 transition duration-300 hover:shadow-md lg:p-10 dark:bg-zinc-900 dark:ring-zinc-800">
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 sm:size-14 dark:bg-emerald-500/20 dark:text-emerald-400">
-                                        <HiOutlineUserGroup className="size-6 sm:size-7" />
-                                    </div>
-
-                                    <div className="space-y-3">
-                                        <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">
-                                            Ruang Kerja Guru (Asatidz)
-                                        </h2>
-                                        <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                            Dirancang khusus untuk mempermudah
-                                            manajemen evaluasi pembelajaran,
-                                            pembuatan soal, hingga analisis
-                                            nilai secara otomatis tanpa repot.
-                                        </p>
-
-                                        {/* Sub-Kelebihan Guru */}
-                                        <ul className="mt-6 space-y-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                                            <li className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                                <HiOutlineClipboardDocumentCheck className="size-5 shrink-0 text-emerald-500" />
-                                                <span>
-                                                    <strong>
-                                                        Bank Soal Fleksibel:
-                                                    </strong>{" "}
-                                                    Buat pilihan ganda atau esai
-                                                    yang mendukung integrasi
-                                                    materi keagamaan
-                                                    (Arab/Pegon).
-                                                </span>
-                                            </li>
-                                            <li className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                                <HiOutlineChartBar className="size-5 shrink-0 text-emerald-500" />
-                                                <span>
-                                                    <strong>
-                                                        Analisis Otomatis:
-                                                    </strong>{" "}
-                                                    Nilai ujian langsung
-                                                    terkapasitas otomatis
-                                                    lengkap dengan analisis daya
-                                                    pembeda soal.
-                                                </span>
-                                            </li>
-                                            <li className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                                <HiOutlineDocumentArrowDown className="size-5 shrink-0 text-emerald-500" />
-                                                <span>
-                                                    <strong>
-                                                        Ekspor Raport & Rekap:
-                                                    </strong>{" "}
-                                                    Unduh hasil evaluasi dalam
-                                                    format Excel atau PDF siap
-                                                    cetak kapan saja.
-                                                </span>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    )}
+                                    <a
+                                        href="#peran-sistem"
+                                        className="motion-press inline-flex h-11 items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#121215] dark:text-zinc-100 dark:hover:bg-zinc-800"
+                                    >
+                                        Pelajari Alur Evaluasi
+                                    </a>
                                 </div>
 
-                                {/* KARTU KEDUA: UNTUK SISWA */}
-                                <div className="flex flex-col items-start gap-6 overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-200 transition duration-300 hover:shadow-md lg:p-10 dark:bg-zinc-900 dark:ring-zinc-800">
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 sm:size-14 dark:bg-blue-500/20 dark:text-blue-400">
-                                        <HiOutlineAcademicCap className="size-6 sm:size-7" />
+                                <p className="mt-5 text-xs text-zinc-500 dark:text-zinc-400">
+                                    Akun siswa dan guru dikelola langsung oleh
+                                    Administrator MAKN Ende. Hubungi admin jika
+                                    belum memiliki kredensial masuk.
+                                </p>
+                            </div>
+
+                            {/* 30% Architectural Black Spec Panel */}
+                            <div className="flex flex-col justify-between rounded-xl bg-[#111113] p-6 text-zinc-50 dark:border dark:border-zinc-800 dark:bg-[#141418] sm:p-7 lg:col-span-5">
+                                <div>
+                                    <div className="mb-4 flex items-center justify-between gap-2">
+                                        <span className="font-display text-[15px] font-bold text-white">
+                                            Ringkasan Instrumen Sistem
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
+                                            <span className="h-2 w-2 rounded-full bg-green-500" />
+                                            Sistem Aktif
+                                        </span>
                                     </div>
 
-                                    <div className="space-y-3">
-                                        <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">
-                                            Ruang Belajar Siswa (Santri)
-                                        </h2>
-                                        <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                            Pengalaman ujian yang tenang,
-                                            responsif, dan transparan untuk
-                                            membantu melacak perkembangan
-                                            belajar secara mandiri.
-                                        </p>
-
-                                        {/* Sub-Kelebihan Siswa */}
-                                        <ul className="mt-6 space-y-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                                            <li className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                                <HiOutlineShieldCheck className="size-5 shrink-0 text-blue-500" />
-                                                <span>
-                                                    <strong>
-                                                        Ujian Aman
-                                                        (Anti-Curang):
-                                                    </strong>{" "}
-                                                    Sistem mendeteksi aktivitas
-                                                    keluar tab untuk menjaga
-                                                    integritas pengerjaan
-                                                    evaluasi.
-                                                </span>
-                                            </li>
-                                            <li className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                                <HiOutlineChartBar className="size-5 shrink-0 text-blue-500" />
-                                                <span>
-                                                    <strong>
-                                                        Grafik Perkembangan:
-                                                    </strong>{" "}
-                                                    Pantau riwayat nilai latihan
-                                                    dan ujian berkala melalui
-                                                    grafik performa interaktif.
-                                                </span>
-                                            </li>
-                                            <li className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                                <HiOutlineUserGroup className="size-5 shrink-0 text-blue-500" />
-                                                <span>
-                                                    <strong>
-                                                        Antarmuka Ramah Gadget:
-                                                    </strong>{" "}
-                                                    Nyaman diakses baik
-                                                    menggunakan laptop, komputer
-                                                    madrasah, maupun smartphone.
-                                                </span>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    <dl className="divide-y divide-zinc-800">
+                                        <div className="flex items-baseline justify-between gap-4 py-3.5">
+                                            <dt className="text-[13px] text-zinc-400">
+                                                Instrumen Penilaian
+                                            </dt>
+                                            <dd className="num-clean text-sm font-bold text-white">
+                                                Skala Likert 1 – 5
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-baseline justify-between gap-4 py-3.5">
+                                            <dt className="text-[13px] text-zinc-400">
+                                                Privasi Responden
+                                            </dt>
+                                            <dd className="font-display text-sm font-bold text-green-400">
+                                                Mode Anonim Terjaga
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-baseline justify-between gap-4 py-3.5">
+                                            <dt className="text-[13px] text-zinc-400">
+                                                Cakupan Analitik
+                                            </dt>
+                                            <dd className="num-clean text-sm font-bold text-white">
+                                                6 Dimensi · 7 Peringkat
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-baseline justify-between gap-4 py-3.5">
+                                            <dt className="text-[13px] text-zinc-400">
+                                                Format Laporan
+                                            </dt>
+                                            <dd className="font-display text-sm font-bold text-white">
+                                                PDF Siap Cetak & Excel
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-baseline justify-between gap-4 pt-3.5">
+                                            <dt className="text-[13px] text-zinc-400">
+                                                Alur Pengisian
+                                            </dt>
+                                            <dd className="font-display text-sm font-bold text-white">
+                                                Simpan Draft & Finalisasi
+                                            </dd>
+                                        </div>
+                                    </dl>
                                 </div>
                             </div>
-                        </main>
+                        </section>
 
-                        {/* FOOTER */}
-                        <footer className="py-12 text-center text-xs font-medium text-zinc-500 border-t border-zinc-200 dark:border-zinc-800 dark:text-zinc-500">
-                            &copy; {new Date().getFullYear()} - Sistem Informasi
-                            Evaluasi Pembelajaran Madrasah. All Rights Reserved.
-                        </footer>
-                    </div>
+                        {/* 3-ROLE OVERVIEW STRIP (CLEAN HAIRLINES, ZERO REPETITIVE BOXES) */}
+                        <section
+                            id="peran-sistem"
+                            className="grid grid-cols-1 gap-8 border-t border-zinc-200 py-10 dark:border-zinc-800 md:grid-cols-3 md:gap-10"
+                        >
+                            <div>
+                                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
+                                    Portal Siswa (Responden)
+                                </h2>
+                                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                    Menilai setiap guru pengajar di kelas
+                                    masing-masing dengan fitur simpan draft
+                                    sementara dan jaminan anonimitas penuh.
+                                </p>
+                            </div>
+                            <div>
+                                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
+                                    Portal Guru (Asatidz)
+                                </h2>
+                                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                    Meninjau ringkasan skor rata-rata serta
+                                    rincian nilai per butir pernyataan kuesioner
+                                    sebagai bahan refleksi pembelajaran.
+                                </p>
+                            </div>
+                            <div>
+                                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
+                                    Panel Administrator
+                                </h2>
+                                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                    Mengelola akun guru dan siswa, periode
+                                    evaluasi, penugasan kelas, pemantauan
+                                    progres, laporan PDF/Excel, dan log audit.
+                                </p>
+                            </div>
+                        </section>
+                    </main>
+
+                    {/* FOOTER */}
+                    <footer className="flex flex-col items-center justify-between gap-2 border-t border-zinc-200 py-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row">
+                        <span>
+                            &copy; {new Date().getFullYear()} Madrasah Aliyah
+                            Kejuruan Negeri Ende.
+                        </span>
+                        <span>Sistem Informasi Evaluasi Pembelajaran</span>
+                    </footer>
                 </div>
             </div>
         </>

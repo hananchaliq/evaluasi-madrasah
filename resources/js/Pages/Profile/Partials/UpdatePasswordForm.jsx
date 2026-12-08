@@ -1,12 +1,9 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Transition } from '@headlessui/react';
-import { useForm } from '@inertiajs/react';
-import { useRef } from 'react';
+import InputError from "@/Components/InputError";
+import { Transition } from "@headlessui/react";
+import { useForm } from "@inertiajs/react";
+import { useRef } from "react";
 
-export default function UpdatePasswordForm({ className = '' }) {
+export default function UpdatePasswordForm({ className = "" }) {
     const passwordInput = useRef();
     const currentPasswordInput = useRef();
 
@@ -19,110 +16,124 @@ export default function UpdatePasswordForm({ className = '' }) {
         processing,
         recentlySuccessful,
     } = useForm({
-        current_password: '',
-        password: '',
-        password_confirmation: '',
+        current_password: "",
+        password: "",
+        password_confirmation: "",
     });
 
     const updatePassword = (e) => {
         e.preventDefault();
 
-        put(route('password.update'), {
+        put(route("password.update"), {
             preserveScroll: true,
             onSuccess: () => reset(),
-            onError: (errors) => {
-                if (errors.password) {
-                    reset('password', 'password_confirmation');
-                    passwordInput.current.focus();
+            onError: (errs) => {
+                if (errs.password) {
+                    reset("password", "password_confirmation");
+                    passwordInput.current?.focus();
                 }
 
-                if (errors.current_password) {
-                    reset('current_password');
-                    currentPasswordInput.current.focus();
+                if (errs.current_password) {
+                    reset("current_password");
+                    currentPasswordInput.current?.focus();
                 }
             },
         });
     };
 
+    const inputClass =
+        "mt-1.5 block h-11 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 text-sm text-zinc-950 transition focus:border-green-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-700/20 dark:border-zinc-700 dark:bg-[#0A0A0B] dark:text-white dark:focus:border-green-500";
+
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Update Password
+                <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-white">
+                    Perbarui Kata Sandi
                 </h2>
-
-                <p className="mt-1 text-sm text-gray-600">
-                    Ensure your account is using a long, random password to stay
-                    secure.
+                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                    Gunakan kata sandi yang kuat dan tidak mudah ditebak untuk
+                    menjaga keamanan akun Anda.
                 </p>
             </header>
 
-            <form onSubmit={updatePassword} className="mt-6 space-y-6">
+            <form onSubmit={updatePassword} className="mt-5 space-y-4">
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="current_password"
-                        value="Current Password"
-                    />
-
-                    <TextInput
+                        className="block text-[13px] font-semibold text-zinc-700 dark:text-zinc-300"
+                    >
+                        Kata Sandi Saat Ini
+                    </label>
+                    <input
                         id="current_password"
                         ref={currentPasswordInput}
                         value={data.current_password}
                         onChange={(e) =>
-                            setData('current_password', e.target.value)
+                            setData("current_password", e.target.value)
                         }
                         type="password"
-                        className="mt-1 block w-full"
+                        className={inputClass}
                         autoComplete="current-password"
                     />
-
                     <InputError
                         message={errors.current_password}
-                        className="mt-2"
+                        className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                     />
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password" value="New Password" />
-
-                    <TextInput
+                    <label
+                        htmlFor="password"
+                        className="block text-[13px] font-semibold text-zinc-700 dark:text-zinc-300"
+                    >
+                        Kata Sandi Baru
+                    </label>
+                    <input
                         id="password"
                         ref={passwordInput}
                         value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
+                        onChange={(e) => setData("password", e.target.value)}
                         type="password"
-                        className="mt-1 block w-full"
+                        className={inputClass}
                         autoComplete="new-password"
                     />
-
-                    <InputError message={errors.password} className="mt-2" />
+                    <InputError
+                        message={errors.password}
+                        className="mt-1.5 text-xs text-red-600 dark:text-red-400"
+                    />
                 </div>
 
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
+                        className="block text-[13px] font-semibold text-zinc-700 dark:text-zinc-300"
+                    >
+                        Konfirmasi Kata Sandi Baru
+                    </label>
+                    <input
                         id="password_confirmation"
                         value={data.password_confirmation}
                         onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
+                            setData("password_confirmation", e.target.value)
                         }
                         type="password"
-                        className="mt-1 block w-full"
+                        className={inputClass}
                         autoComplete="new-password"
                     />
-
                     <InputError
                         message={errors.password_confirmation}
-                        className="mt-2"
+                        className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                     />
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                <div className="flex items-center gap-4 pt-1">
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="motion-press inline-flex h-10 items-center justify-center rounded-lg bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60 dark:bg-green-600 dark:hover:bg-green-700"
+                    >
+                        Perbarui Sandi
+                    </button>
 
                     <Transition
                         show={recentlySuccessful}
@@ -131,8 +142,8 @@ export default function UpdatePasswordForm({ className = '' }) {
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600">
-                            Saved.
+                        <p className="text-sm font-medium text-green-700 dark:text-green-400">
+                            Kata sandi diperbarui.
                         </p>
                     </Transition>
                 </div>

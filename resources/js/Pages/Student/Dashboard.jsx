@@ -1,143 +1,358 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
-import { HiOutlineAcademicCap, HiOutlineCheckBadge, HiOutlineClipboardDocumentCheck, HiOutlineClock, HiOutlineUser } from 'react-icons/hi2';
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import { Head, Link } from "@inertiajs/react";
+import { useMemo, useState } from "react";
+import {
+    HiOutlineAcademicCap,
+    HiOutlineLockClosed,
+    HiOutlineMagnifyingGlass,
+} from "react-icons/hi2";
 
-export default function Dashboard({ student, activePeriod, teachers, stats }) {
+export default function Dashboard({
+    student,
+    activePeriod,
+    teachers = [],
+    stats,
+}) {
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const counts = useMemo(() => {
+        const draft = teachers.filter((t) => t.status === "draft").length;
+        const submitted = teachers.filter(
+            (t) => t.status === "submitted",
+        ).length;
+        const pending = teachers.filter(
+            (t) => t.status !== "submitted" && t.status !== "draft",
+        ).length;
+
+        return {
+            all: teachers.length,
+            pending,
+            draft,
+            submitted,
+        };
+    }, [teachers]);
+
+    const filteredTeachers = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+
+        return teachers.filter((item) => {
+            if (statusFilter === "submitted" && item.status !== "submitted") {
+                return false;
+            }
+            if (statusFilter === "draft" && item.status !== "draft") {
+                return false;
+            }
+            if (
+                statusFilter === "pending" &&
+                (item.status === "submitted" || item.status === "draft")
+            ) {
+                return false;
+            }
+
+            if (!q) return true;
+
+            const nameMatch = item.teacher?.nama?.toLowerCase().includes(q);
+            const subjectMatch = (item.subjects || []).some((sub) =>
+                String(sub).toLowerCase().includes(q),
+            );
+            return nameMatch || subjectMatch;
+        });
+    }, [teachers, statusFilter, searchQuery]);
+
+    const totalTeachers = stats?.total_teachers ?? teachers.length;
+    const completedCount = stats?.completed ?? counts.submitted;
+    const completionPct =
+        totalTeachers > 0
+            ? Math.round((completedCount / totalTeachers) * 100)
+            : 0;
+
+    const filterTabs = [
+        { key: "all", label: "Semua", count: counts.all },
+        { key: "pending", label: "Belum Mulai", count: counts.pending },
+        { key: "draft", label: "Draft", count: counts.draft },
+        { key: "submitted", label: "Selesai", count: counts.submitted },
+    ];
+
+    const periodSubtitle = activePeriod
+        ? `${activePeriod.nama}${activePeriod.is_anonymous ? " · Identitas Dirahasiakan" : ""}`
+        : "Belum ada periode evaluasi aktif";
+
     return (
         <AuthenticatedLayout
-            header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800">
-                    Panel Siswa
-                </h2>
-            }
+            header="Evaluasi Pembelajaran"
+            subtitle={periodSubtitle}
         >
             <Head title="Dashboard Siswa" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    {/* Welcome Card */}
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div className="border-b border-slate-100 bg-slate-50/50 p-6 sm:p-8">
-                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                                        <HiOutlineUser className="h-7 w-7" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-lg font-bold text-slate-800">
-                                            Selamat Datang, {student.nama}!
-                                        </h3>
-                                        <p className="text-sm text-slate-600">
-                                            Kelola evaluasi pembelajaran Anda untuk semester ini.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex flex-col items-end text-sm">
-                                    <p className="font-semibold text-slate-800">{student.kelas?.nama}</p>
-                                    <p className="text-slate-500">{student.kelas?.tingkatan?.nama}</p>
-                                </div>
-                            </div>
+            <div className="space-y-6">
+                {/* HERO PROGRESS BAND: 60% WHITE/CARBON + 30% SOLID BLACK/WHITE ANCHOR + 10% GREEN BAR */}
+                <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#121215] lg:grid-cols-12">
+                    <div className="p-6 lg:col-span-7 sm:p-7">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                            <span>{student.kelas?.nama || "Kelas"}</span>
+                            {student.kelas?.tingkatan?.nama && (
+                                <>
+                                    <span>·</span>
+                                    <span>
+                                        Tingkatan {student.kelas.tingkatan.nama}
+                                    </span>
+                                </>
+                            )}
+                            {activePeriod?.is_anonymous && (
+                                <>
+                                    <span>·</span>
+                                    <span className="text-green-700 dark:text-green-500">
+                                        Mode Anonim Aktif
+                                    </span>
+                                </>
+                            )}
                         </div>
 
-                        {/* Stats Section */}
-                        <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-3">
-                            <div className="bg-white p-6">
-                                <div className="flex items-center gap-3">
-                                    <HiOutlineAcademicCap className="h-5 w-5 text-slate-400" />
-                                    <p className="text-sm font-medium text-slate-500">Total Guru</p>
-                                </div>
-                                <p className="mt-2 text-3xl font-bold text-slate-900">{stats.total_teachers}</p>
+                        <h2 className="font-display mt-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-white sm:text-2xl">
+                            Assalamu&apos;alaikum, {student.nama}
+                        </h2>
+                        <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                            Berikan penilaian yang objektif untuk seluruh guru
+                            pengajar di kelas Anda.{" "}
+                            {activePeriod?.is_anonymous
+                                ? "Identitas Anda dirahasiakan secara otomatis pada seluruh laporan."
+                                : "Masukan Anda membantu meningkatkan kualitas pembelajaran madrasah."}
+                        </p>
+                    </div>
+
+                    {/* 30% Solid High-Contrast Progress Block */}
+                    <div className="flex flex-col justify-between gap-4 bg-[#111113] p-6 text-white dark:bg-zinc-50 dark:text-zinc-950 lg:col-span-5 sm:p-7">
+                        <div className="flex items-baseline justify-between gap-3">
+                            <span className="text-xs font-medium opacity-75">
+                                Progres Pengisian
+                            </span>
+                            <span className="num-clean text-2xl font-extrabold tracking-tight sm:text-[28px]">
+                                {completedCount} / {totalTeachers} Guru
+                            </span>
+                        </div>
+
+                        <div>
+                            <div className="flex items-center justify-between text-xs opacity-75">
+                                <span className="num-clean">
+                                    {completionPct}% selesai dievaluasi
+                                </span>
+                                <span className="num-clean">
+                                    Sisa {Math.max(0, totalTeachers - completedCount)} guru
+                                </span>
                             </div>
-                            <div className="bg-white p-6">
-                                <div className="flex items-center gap-3">
-                                    <HiOutlineCheckBadge className="h-5 w-5 text-emerald-500" />
-                                    <p className="text-sm font-medium text-slate-500">Evaluasi Selesai</p>
-                                </div>
-                                <p className="mt-2 text-3xl font-bold text-emerald-600">{stats.completed}</p>
-                            </div>
-                            <div className="bg-white p-6">
-                                <div className="flex items-center gap-3">
-                                    <HiOutlineClock className="h-5 w-5 text-amber-500" />
-                                    <p className="text-sm font-medium text-slate-500">Belum Selesai</p>
-                                </div>
-                                <p className="mt-2 text-3xl font-bold text-amber-600">{stats.pending}</p>
+                            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20 dark:bg-zinc-950/15">
+                                <div
+                                    className="motion-bar h-full rounded-full bg-green-500 dark:bg-green-600"
+                                    style={{ width: `${completionPct}%` }}
+                                />
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* Active Period Info */}
-                    {activePeriod && (
-                        <div className="mt-8 rounded-xl border border-blue-100 bg-blue-50 p-4">
-                            <div className="flex items-start gap-3">
-                                <HiOutlineClipboardDocumentCheck className="mt-0.5 h-5 w-5 text-blue-600" />
-                                <div>
-                                    <h4 className="font-bold text-blue-900">Periode Evaluasi Aktif: {activePeriod.nama}</h4>
-                                    <p className="mt-1 text-sm text-blue-800">
-                                        Silakan isi evaluasi untuk semua guru yang mengajar di kelas Anda. Evaluasi bersifat rahasia dan digunakan untuk peningkatan kualitas pembelajaran.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Teacher Cards */}
-                    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {teachers.map((item) => (
-                            <div key={item.teacher.id} className="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-emerald-300">
-                                <div className="flex items-start justify-between">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-600">
-                                        <HiOutlineUser className="h-6 w-6" />
-                                    </div>
-                                    <div className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                        item.status === 'submitted' 
-                                        ? 'bg-emerald-100 text-emerald-700' 
-                                        : item.status === 'draft'
-                                        ? 'bg-amber-100 text-amber-700'
-                                        : 'bg-slate-100 text-slate-600'
-                                    }`}>
-                                        {item.status === 'submitted' ? 'Selesai' : item.status === 'draft' ? 'Draft' : 'Belum Mulai'}
-                                    </div>
-                                </div>
-
-                                <div className="mt-4">
-                                    <h5 className="font-bold text-slate-800">{item.teacher.nama}</h5>
-                                    <div className="mt-1 flex flex-wrap gap-1">
-                                        {item.subjects.map((sub, idx) => (
-                                            <span key={idx} className="text-xs text-slate-500">
-                                                {sub}{idx < item.subjects.length - 1 ? ' • ' : ''}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="mt-6">
-                                    {item.status === 'submitted' ? (
-                                        <button disabled className="w-full rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-400">
-                                            Selesai Terkirim
-                                        </button>
-                                    ) : (
-                                        <Link 
-                                            href={route('student.evaluations.create', item.teacher.id)}
-                                            className="block w-full rounded-xl bg-emerald-600 py-2.5 text-center text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
-                                        >
-                                            {item.status === 'draft' ? 'Lanjutkan Evaluasi' : 'Isi Evaluasi'}
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
+                {/* LOCKED / NO ACTIVE PERIOD NOTICE */}
+                {!activePeriod && (
+                    <div className="rounded-xl border border-zinc-200 bg-white p-5 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-400">
+                        Saat ini belum ada periode evaluasi yang dibuka oleh
+                        administrator madrasah. Silakan periksa kembali nanti.
                     </div>
+                )}
 
-                    {teachers.length === 0 && (
-                        <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center">
-                            <HiOutlineAcademicCap className="h-16 w-16 text-slate-200" />
-                            <h3 className="mt-4 text-lg font-bold text-slate-800">Tidak ada penugasan guru</h3>
-                            <p className="mt-2 max-w-sm text-slate-500">
-                                Belum ada daftar guru yang ditugaskan di kelas Anda untuk periode saat ini.
+                {activePeriod?.is_locked && (
+                    <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-300">
+                        <HiOutlineLockClosed className="mt-0.5 h-5 w-5 shrink-0" />
+                        <div>
+                            <p className="font-semibold">
+                                Periode Evaluasi Sedang Terkunci
+                            </p>
+                            <p className="mt-0.5 text-xs opacity-90">
+                                Pengisian baru dan perubahan draft sementara
+                                ditutup pada periode {activePeriod.nama}.
                             </p>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
+
+                {/* FILTER TABS + SEARCH */}
+                {teachers.length > 0 && (
+                    <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-0 dark:border-zinc-800 sm:flex-row sm:items-center">
+                        <div
+                            className="flex flex-wrap items-center gap-1"
+                            role="tablist"
+                            aria-label="Filter status evaluasi"
+                        >
+                            {filterTabs.map((tab) => {
+                                const isActive = statusFilter === tab.key;
+                                return (
+                                    <button
+                                        key={tab.key}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isActive}
+                                        onClick={() => setStatusFilter(tab.key)}
+                                        className={`relative px-3.5 py-2.5 text-[13.5px] font-semibold transition ${
+                                            isActive
+                                                ? "text-zinc-950 dark:text-white"
+                                                : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                                        }`}
+                                    >
+                                        <span>{tab.label}</span>
+                                        <span className="num-clean ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">
+                                            {tab.count}
+                                        </span>
+                                        {isActive && (
+                                            <span className="absolute inset-x-0 -bottom-px h-0.5 bg-green-600 dark:bg-green-500" />
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="relative pb-3 sm:w-64 sm:pb-2">
+                            <HiOutlineMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 sm:top-[calc(50%-4px)]" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Cari guru atau mapel..."
+                                className="h-9 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700/15 dark:border-zinc-800 dark:bg-[#121215] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-green-500"
+                            />
+                        </div>
+                    </div>
+                )}
+
+                {/* TEACHER CARDS */}
+                {filteredTeachers.length > 0 && (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {filteredTeachers.map((item) => {
+                            const isSubmitted = item.status === "submitted";
+                            const isDraft = item.status === "draft";
+                            const lockedNew =
+                                activePeriod?.is_locked && !isSubmitted;
+
+                            return (
+                                <div
+                                    key={item.teacher.id}
+                                    className="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 bg-white p-5 transition-colors duration-150 hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-zinc-700"
+                                >
+                                    <div>
+                                        <div className="flex items-start justify-between gap-3">
+                                            <p className="line-clamp-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                                {(item.subjects || []).join(
+                                                    " · ",
+                                                ) || "Mata Pelajaran"}
+                                            </p>
+                                            <span
+                                                className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold ${
+                                                    isSubmitted
+                                                        ? "text-green-700 dark:text-green-500"
+                                                        : isDraft
+                                                          ? "text-amber-700 dark:text-amber-400"
+                                                          : "text-zinc-500 dark:text-zinc-400"
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`h-1.5 w-1.5 rounded-full ${
+                                                        isSubmitted
+                                                            ? "bg-green-600 dark:bg-green-500"
+                                                            : isDraft
+                                                              ? "bg-amber-600 dark:bg-amber-400"
+                                                              : "bg-zinc-400"
+                                                    }`}
+                                                />
+                                                {isSubmitted
+                                                    ? "Terkirim"
+                                                    : isDraft
+                                                      ? "Draft"
+                                                      : "Belum"}
+                                            </span>
+                                        </div>
+
+                                        <h3 className="font-display mt-2 text-base font-bold text-zinc-950 dark:text-white">
+                                            {item.teacher.nama}
+                                        </h3>
+                                    </div>
+
+                                    <div>
+                                        {isSubmitted ? (
+                                            <Link
+                                                href={route(
+                                                    "student.evaluations.create",
+                                                    item.teacher.id,
+                                                )}
+                                                className="motion-press inline-flex h-10 w-full items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-sm font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                                            >
+                                                Sudah Dievaluasi (Lihat)
+                                            </Link>
+                                        ) : lockedNew ? (
+                                            <button
+                                                type="button"
+                                                disabled
+                                                className="inline-flex h-10 w-full cursor-not-allowed items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100 text-sm font-semibold text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500"
+                                            >
+                                                Periode Terkunci
+                                            </button>
+                                        ) : isDraft ? (
+                                            <Link
+                                                href={route(
+                                                    "student.evaluations.create",
+                                                    item.teacher.id,
+                                                )}
+                                                className="motion-press inline-flex h-10 w-full items-center justify-center rounded-lg border border-zinc-900 bg-white text-sm font-semibold text-zinc-950 hover:bg-zinc-100 dark:border-zinc-200 dark:bg-transparent dark:text-white dark:hover:bg-zinc-800"
+                                            >
+                                                Lanjutkan Draft
+                                            </Link>
+                                        ) : (
+                                            <Link
+                                                href={route(
+                                                    "student.evaluations.create",
+                                                    item.teacher.id,
+                                                )}
+                                                className="motion-press inline-flex h-10 w-full items-center justify-center rounded-lg bg-green-700 text-sm font-semibold text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700"
+                                            >
+                                                Isi Evaluasi
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+
+                {/* EMPTY FILTER STATE */}
+                {teachers.length > 0 && filteredTeachers.length === 0 && (
+                    <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-[#121215]">
+                        <p className="font-display text-sm font-bold text-zinc-900 dark:text-white">
+                            Tidak ada guru yang cocok dengan filter ini
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setStatusFilter("all");
+                                setSearchQuery("");
+                            }}
+                            className="mt-3 text-xs font-semibold text-green-700 underline underline-offset-4 dark:text-green-500"
+                        >
+                            Tampilkan semua guru
+                        </button>
+                    </div>
+                )}
+
+                {/* EMPTY ASSIGNMENT STATE */}
+                {teachers.length === 0 && (
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-[#121215]">
+                        <HiOutlineAcademicCap className="h-12 w-12 text-zinc-300 dark:text-zinc-700" />
+                        <h3 className="font-display mt-3 text-base font-bold text-zinc-900 dark:text-white">
+                            Belum ada penugasan guru
+                        </h3>
+                        <p className="mt-1.5 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+                            Daftar guru pengajar untuk kelas Anda pada periode
+                            ini belum tersedia. Silakan hubungi admin madrasah.
+                        </p>
+                    </div>
+                )}
             </div>
         </AuthenticatedLayout>
     );

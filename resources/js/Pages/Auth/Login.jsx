@@ -1,18 +1,25 @@
-import Checkbox from "@/Components/Checkbox";
 import InputError from "@/Components/InputError";
-import InputLabel from "@/Components/InputLabel";
-import PrimaryButton from "@/Components/PrimaryButton";
-import TextInput from "@/Components/TextInput";
 import GuestLayout from "@/Layouts/GuestLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
+import { useState } from "react";
+import { HiOutlineEye, HiOutlineEyeSlash } from "react-icons/hi2";
+
+const ROLES = [
+    { id: "student", label: "Siswa", emailLabel: "Email Siswa", title: "Masuk Portal Siswa" },
+    { id: "teacher", label: "Guru", emailLabel: "Email Guru", title: "Masuk Portal Guru" },
+    { id: "admin", label: "Admin", emailLabel: "Email Administrator", title: "Masuk Panel Admin" },
+];
 
 export default function Login({ status, canResetPassword }) {
+    const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
         role: "student",
         remember: false,
     });
+
+    const activeRole = ROLES.find((r) => r.id === data.role) || ROLES[0];
 
     const submit = (e) => {
         e.preventDefault();
@@ -21,161 +28,162 @@ export default function Login({ status, canResetPassword }) {
         });
     };
 
-    const getEmailLabel = () => {
-        if (data.role === "student") return "EMAIL SISWA";
-        if (data.role === "teacher") return "EMAIL GURU";
-        return "EMAIL ADMIN";
-    };
-
-    const getFormTitle = () => {
-        if (data.role === "student") return "Login Siswa";
-        if (data.role === "teacher") return "Login Guru";
-        return "Login Administrator";
-    };
-
     return (
         <GuestLayout>
-            <Head title="Log in" />
+            <Head title="Masuk Sistem" />
 
-            {/* HEADER FORM */}
-            <div className="mb-4">
-                <span className="text-[10px] font-bold tracking-wider text-emerald-500 uppercase block animate-fade">
-                    AUTENTIKASI
-                </span>
-                <h3 className="text-lg md:text-xl font-bold text-white tracking-tight mt-0.5 transition-all duration-300">
-                    {getFormTitle()}
-                </h3>
-                <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed">
-                    Masukkan email dan password untuk mengakses dashboard
-                    sistem.
+            <div className="mb-6">
+                <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-zinc-950 dark:text-white">
+                    {activeRole.title}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                    Pilih peran akun Anda lalu masukkan email dan kata sandi
+                    terdaftar.
                 </p>
             </div>
 
             {status && (
-                <div className="mb-3 text-xs font-medium text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20">
+                <div className="mb-4 rounded-lg border border-green-700/25 bg-green-700/10 px-3.5 py-2.5 text-xs font-medium text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400">
                     {status}
                 </div>
             )}
 
-            {/* TABS SWITCHER ROLE: HOVER DAN TRANSISI AKTIF */}
-            <div className="mb-4 p-1 bg-[#0b121f] rounded-xl flex gap-1 border border-gray-800">
-                <button
-                    type="button"
-                    onClick={() => setData("role", "student")}
-                    className={`flex-1 py-1.5 px-1.5 text-[10px] md:text-[11px] font-bold rounded-lg border transition-all duration-200 uppercase tracking-wider ${
-                        data.role === "student"
-                            ? "bg-[#1e293b] text-white border-gray-700 shadow-md"
-                            : "text-gray-400 border-transparent hover:text-gray-200 hover:bg-gray-900/50"
-                    }`}
-                >
-                    Siswa
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setData("role", "teacher")}
-                    className={`flex-1 py-1.5 px-1.5 text-[10px] md:text-[11px] font-bold rounded-lg border transition-all duration-200 uppercase tracking-wider ${
-                        data.role === "teacher"
-                            ? "bg-[#1e293b] text-white border-gray-700 shadow-md"
-                            : "text-gray-400 border-transparent hover:text-gray-200 hover:bg-gray-900/50"
-                    }`}
-                >
-                    Guru
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setData("role", "admin")}
-                    className={`flex-1 py-1.5 px-1.5 text-[10px] md:text-[11px] font-bold rounded-lg border transition-all duration-200 uppercase tracking-wider ${
-                        data.role === "admin"
-                            ? "bg-[#1e293b] text-white border-gray-700 shadow-md"
-                            : "text-gray-400 border-transparent hover:text-gray-200 hover:bg-gray-900/50"
-                    }`}
-                >
-                    Admin
-                </button>
+            {/* ROLE SWITCHER: 30% HIGH-CONTRAST BLACK/WHITE ACTIVE TAB */}
+            <div
+                className="mb-6 grid grid-cols-3 gap-1 rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-[#1A1A1F]"
+                role="tablist"
+                aria-label="Pilih peran akun"
+            >
+                {ROLES.map((role) => {
+                    const active = data.role === role.id;
+                    return (
+                        <button
+                            key={role.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setData("role", role.id)}
+                            className={`motion-press rounded-md py-2 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 ${
+                                active
+                                    ? "bg-zinc-950 text-white shadow-xs dark:bg-zinc-50 dark:text-zinc-950"
+                                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                            }`}
+                        >
+                            {role.label}
+                        </button>
+                    );
+                })}
             </div>
 
-            {/* FORM INPUTS DENGAN INDIKATOR FOCUS YANG INTERAKTIF */}
-            <form onSubmit={submit} className="space-y-3.5">
+            <form onSubmit={submit} className="space-y-4">
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="email"
-                        value={getEmailLabel()}
-                        className="text-[10px] text-gray-400 font-bold tracking-wide uppercase transition-colors duration-200"
-                    />
-                    <TextInput
+                        className="mb-1.5 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-300"
+                    >
+                        {activeRole.emailLabel}
+                    </label>
+                    <input
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full bg-[#0b121f]/90 text-gray-100 text-xs rounded-lg border border-gray-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all duration-200 py-2 px-3 placeholder:text-gray-600 hover:border-gray-700"
-                        placeholder="nama@domain.com"
-                        isFocused={true}
-                        onChange={(e) => setData("email", e.target.value)}
+                        autoComplete="username"
+                        autoFocus
                         required
+                        placeholder="nama@maknende.sch.id"
+                        onChange={(e) => setData("email", e.target.value)}
+                        className="block h-11 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition focus:border-green-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-700/20 dark:border-zinc-700 dark:bg-[#0A0A0B] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-green-500 dark:focus:ring-green-500/20"
                     />
                     <InputError
                         message={errors.email}
-                        className="mt-1 text-xs text-red-400"
+                        className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                     />
                 </div>
 
                 <div>
-                    <InputLabel
+                    <label
                         htmlFor="password"
-                        value="PASSWORD"
-                        className="text-[10px] text-gray-400 font-bold tracking-wide uppercase"
-                    />
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full bg-[#0b121f]/90 text-gray-100 text-xs rounded-lg border border-gray-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all duration-200 py-2 px-3 placeholder:text-gray-600 hover:border-gray-700"
-                        autoComplete="current-password"
-                        onChange={(e) => setData("password", e.target.value)}
-                        placeholder="•••••"
-                        required
-                    />
+                        className="mb-1.5 block text-[13px] font-semibold text-zinc-700 dark:text-zinc-300"
+                    >
+                        Kata Sandi
+                    </label>
+                    <div className="relative">
+                        <input
+                            id="password"
+                            type={showPassword ? "text" : "password"}
+                            name="password"
+                            value={data.password}
+                            autoComplete="current-password"
+                            required
+                            placeholder="Masukkan kata sandi"
+                            onChange={(e) =>
+                                setData("password", e.target.value)
+                            }
+                            className="block h-11 w-full rounded-lg border border-zinc-300 bg-zinc-50 pl-3.5 pr-11 text-sm text-zinc-950 placeholder:text-zinc-400 transition focus:border-green-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-700/20 dark:border-zinc-700 dark:bg-[#0A0A0B] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-green-500 dark:focus:ring-green-500/20"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                            aria-label={
+                                showPassword
+                                    ? "Sembunyikan kata sandi"
+                                    : "Tampilkan kata sandi"
+                            }
+                        >
+                            {showPassword ? (
+                                <HiOutlineEyeSlash className="h-4 w-4" />
+                            ) : (
+                                <HiOutlineEye className="h-4 w-4" />
+                            )}
+                        </button>
+                    </div>
                     <InputError
                         message={errors.password}
-                        className="mt-1 text-xs text-red-400"
+                        className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                     />
                 </div>
 
-                {/* REMEMBER ME & FORGOT PASSWORD DENGAN HOVER EFFECT */}
-                <div className="flex items-center justify-between pt-0.5 select-none">
-                    <label className="flex items-center cursor-pointer group/check">
-                        <Checkbox
+                <div className="flex items-center justify-between pt-1 text-[13px]">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-600 select-none dark:text-zinc-400">
+                        <input
+                            type="checkbox"
                             name="remember"
                             checked={data.remember}
-                            className="rounded bg-[#0b121f] border-gray-800 text-emerald-500 focus:ring-emerald-500/30 transition-all w-3.5 h-3.5 group-hover/check:border-emerald-500/50"
                             onChange={(e) =>
                                 setData("remember", e.target.checked)
                             }
+                            className="h-4 w-4 rounded border-zinc-300 text-green-700 focus:ring-green-700 dark:border-zinc-700 dark:bg-zinc-900"
                         />
-                        <span className="ms-2 text-[11px] text-gray-500 group-hover/check:text-gray-300 transition-colors duration-200">
-                            Ingat sesi saya
-                        </span>
+                        <span>Ingat sesi saya</span>
                     </label>
 
                     {canResetPassword && (
                         <Link
                             href={route("password.request")}
-                            className="text-[11px] text-gray-500 hover:text-emerald-400 transition-colors duration-200"
+                            className="font-semibold text-zinc-900 underline underline-offset-4 transition hover:text-green-700 dark:text-zinc-200 dark:hover:text-green-400"
                         >
                             Lupa sandi?
                         </Link>
                     )}
                 </div>
 
-                {/* BUTTON ACTIONS DENGAN AKTIFASI HOVER SHADOW */}
-                <div className="pt-1.5">
-                    <PrimaryButton
-                        className="w-full inline-flex justify-center items-center py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-widest rounded-lg border border-transparent transition-all duration-150 active:scale-[0.99] shadow-lg shadow-emerald-950/20 hover:shadow-emerald-500/10"
+                {/* 10% SHARP GREEN PRIMARY CTA */}
+                <div className="pt-2">
+                    <button
+                        type="submit"
                         disabled={processing}
+                        className="motion-press inline-flex h-11 w-full items-center justify-center rounded-lg bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-green-600 dark:hover:bg-green-700 dark:focus-visible:ring-offset-[#121215]"
                     >
-                        {processing ? "Memproses..." : "MASUK SISTEM"}
-                    </PrimaryButton>
+                        {processing ? "Memproses..." : "Masuk Sistem"}
+                    </button>
+                </div>
+
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-[#17171B] dark:text-zinc-400">
+                    Belum punya akun? Akun <strong>Siswa</strong> dan{" "}
+                    <strong>Guru</strong> dibuat langsung oleh Administrator
+                    MAKN Ende.
                 </div>
             </form>
         </GuestLayout>

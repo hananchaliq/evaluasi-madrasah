@@ -1,5 +1,11 @@
 import Dropdown from '@/Components/Dropdown';
 import FlashMessage from '@/Components/FlashMessage';
+import {
+    MenuGuideBanner,
+    MenuGuideButton,
+    MenuGuideDrawer,
+    useMenuGuide,
+} from '@/Components/Guide/MenuGuideWidget';
 import NotificationBell from '@/Components/Notifications/NotificationBell';
 import Sidebar from '@/Components/Sidebar/Sidebar';
 import { Link, usePage } from '@inertiajs/react';
@@ -12,9 +18,11 @@ import {
 export default function AdminLayout({ title, children }) {
     const user = usePage().props.auth.user;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const { activeGuide, roleGuides, drawerOpen, openDrawer, closeDrawer } =
+        useMenuGuide(user.role);
 
     return (
-        <div className="min-h-screen bg-slate-50 print:bg-white">
+        <div className="min-h-screen bg-slate-50 text-slate-900 print:bg-white">
             <div className="print:hidden">
                 <Sidebar
                     isOpen={sidebarOpen}
@@ -43,6 +51,10 @@ export default function AdminLayout({ title, children }) {
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">
+                            <MenuGuideButton
+                                onClick={openDrawer}
+                                variant="classic"
+                            />
                             <NotificationBell />
                             <Dropdown>
                                 <Dropdown.Trigger>
@@ -88,10 +100,24 @@ export default function AdminLayout({ title, children }) {
                 <main className="px-4 py-6 sm:px-6 lg:px-8 print:p-0 ">
                     <div className="print:hidden">
                         <FlashMessage />
+                        <MenuGuideBanner
+                            guide={activeGuide}
+                            onOpenFull={openDrawer}
+                            variant="classic"
+                        />
                     </div>
                     {children}
                 </main>
             </div>
+
+            <MenuGuideDrawer
+                isOpen={drawerOpen}
+                onClose={closeDrawer}
+                activeGuide={activeGuide}
+                roleGuides={roleGuides}
+                role={user.role}
+                variant="classic"
+            />
         </div>
     );
 }

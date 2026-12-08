@@ -1,16 +1,12 @@
 import {
-    EvaluationQuestionList,
     EvaluationFormActions,
+    EvaluationQuestionList,
 } from "@/Components/StudentEvaluations/EvaluationQuestionList";
 import EvaluationScaleLegend from "@/Components/StudentEvaluations/EvaluationScaleLegend";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
 import { useMemo, useState } from "react";
-import {
-    HiOutlineArrowLeft,
-    HiOutlineUser,
-    HiCheckCircle,
-} from "react-icons/hi2";
+import { HiCheckCircle, HiOutlineArrowLeft } from "react-icons/hi2";
 
 export default function EvaluationForm({
     teacher,
@@ -21,7 +17,6 @@ export default function EvaluationForm({
     answers: initialAnswers = {},
     isReadOnly,
 }) {
-    // State lokal untuk notifikasi toast transparan
     const [toast, setToast] = useState({ show: false, message: "", type: "" });
 
     const defaultAnswers = useMemo(() => {
@@ -39,7 +34,7 @@ export default function EvaluationForm({
         })),
     });
 
-    const { data, setData, put, processing, errors } = form;
+    const { data, setData, processing, errors } = form;
 
     const answerMap = useMemo(() => {
         return data.answers.reduce((carry, answer) => {
@@ -47,6 +42,20 @@ export default function EvaluationForm({
             return carry;
         }, {});
     }, [data.answers]);
+
+    const answeredCount = useMemo(
+        () =>
+            data.answers.filter(
+                (a) => a.score !== null && a.score !== undefined && a.score !== "",
+            ).length,
+        [data.answers],
+    );
+
+    const totalQuestions = questions.length;
+    const answerProgress =
+        totalQuestions > 0
+            ? Math.round((answeredCount / totalQuestions) * 100)
+            : 0;
 
     const updateAnswer = (questionId, score) => {
         setData(
@@ -81,14 +90,11 @@ export default function EvaluationForm({
         form.put(route("student.evaluations.update", evaluation.id), {
             preserveScroll: true,
             onSuccess: () => {
-                showNotification(
-                    "Draft evaluasi berhasil disimpan!",
-                    "success",
-                );
+                showNotification("Draft evaluasi berhasil disimpan.", "success");
             },
             onError: () => {
                 showNotification(
-                    "Gagal menyimpan draft. Periksa kembali jaringan Anda.",
+                    "Gagal menyimpan draft. Periksa kembali koneksi Anda.",
                     "error",
                 );
             },
@@ -100,7 +106,7 @@ export default function EvaluationForm({
 
         if (
             !window.confirm(
-                "Evaluasi yang sudah dikirim tidak dapat diubah. Lanjutkan?",
+                "Evaluasi yang sudah dikirim bersifat final dan tidak dapat diubah lagi. Lanjutkan kirim?",
             )
         ) {
             return;
@@ -114,14 +120,11 @@ export default function EvaluationForm({
         form.put(route("student.evaluations.update", evaluation.id), {
             preserveScroll: true,
             onSuccess: () => {
-                showNotification(
-                    "Evaluasi sukses dikirim ke sistem!",
-                    "success",
-                );
+                showNotification("Evaluasi berhasil dikirim ke sistem.", "success");
             },
             onError: () => {
                 showNotification(
-                    "Gagal mengirim! Pastikan semua pertanyaan telah diisi.",
+                    "Gagal mengirim. Pastikan seluruh pertanyaan sudah dijawab.",
                     "error",
                 );
             },
@@ -130,53 +133,48 @@ export default function EvaluationForm({
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-gray-800">
-                        Isi Evaluasi Guru
-                    </h2>
-                    <Link
-                        href={route("student.dashboard")}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-800"
-                    >
-                        <HiOutlineArrowLeft className="h-4 w-4" />
-                        Kembali ke Dashboard
-                    </Link>
-                </div>
-            }
+            header="Formulir Evaluasi Guru"
+            subtitle={activePeriod?.nama || ""}
         >
             <Head title={`Evaluasi ${teacher.nama}`} />
 
-            {/* Toast Notification Minimalis */}
+            {/* Toast Notification */}
             {toast.show && (
-                <div className="fixed bottom-5 right-5 z-50 animate-fade-in-up">
+                <div className="motion-enter fixed bottom-5 right-5 z-50">
                     <div
-                        className={`flex items-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-xl backdrop-blur-md border ${
+                        className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold shadow-lg ${
                             toast.type === "success"
-                                ? "bg-emerald-50/90 border-emerald-200 text-emerald-800"
-                                : "bg-red-50/90 border-red-200 text-red-800"
+                                ? "border-green-700 bg-[#111113] text-white dark:bg-zinc-50 dark:text-zinc-950"
+                                : "border-red-600 bg-red-600 text-white"
                         }`}
                     >
                         {toast.type === "success" && (
-                            <HiCheckCircle className="h-5 w-5 text-emerald-600" />
+                            <HiCheckCircle className="h-5 w-5 text-green-500" />
                         )}
                         {toast.message}
                     </div>
                 </div>
             )}
 
-            <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-4xl space-y-5">
+                <Link
+                    href={route("student.dashboard")}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                >
+                    <HiOutlineArrowLeft className="h-4 w-4" />
+                    <span>Kembali ke Daftar Guru</span>
+                </Link>
+
                 <form
                     onSubmit={(e) => e.preventDefault()}
-                    className="space-y-6"
+                    className="space-y-5"
                 >
                     {Object.keys(errors).length > 0 && (
-                        <div className="p-4 bg-red-50/80 backdrop-blur-sm border border-red-100 rounded-2xl text-sm text-red-600 animate-pulse">
-                            <p className="font-bold mb-1">
-                                Gagal memproses data! Silakan lengkapi opsi
-                                berikut:
+                        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-400">
+                            <p className="font-bold">
+                                Mohon periksa kembali isian Anda:
                             </p>
-                            <ul className="list-disc pl-5 space-y-0.5 font-medium">
+                            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs">
                                 {Object.values(errors).map((error, index) => (
                                     <li key={index}>{error}</li>
                                 ))}
@@ -184,81 +182,87 @@ export default function EvaluationForm({
                         </div>
                     )}
 
-                    {/* Header Info Bento Box */}
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div className="bg-slate-50/50 p-6 sm:p-8">
-                            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                                        <HiOutlineUser className="h-9 w-9" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-xl font-bold text-slate-800">
-                                            {teacher.nama}
-                                        </h3>
-                                        <p className="text-slate-600 font-medium text-sm">
-                                            {Array.isArray(subjects)
-                                                ? subjects.join(", ")
-                                                : subjects}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="text-left sm:text-right">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                        Periode
-                                    </p>
-                                    <p className="font-bold text-slate-800">
-                                        {activePeriod.nama}
-                                    </p>
+                    {/* Teacher & Sticky Progress Header (60% White · 30% Black · 10% Green) */}
+                    <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#121215] sm:grid-cols-12">
+                        <div className="p-5 sm:col-span-7 sm:p-6">
+                            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                                {Array.isArray(subjects)
+                                    ? subjects.join(" · ")
+                                    : subjects || "Guru Pengajar"}
+                            </p>
+                            <h2 className="font-display mt-1 text-xl font-bold text-zinc-950 dark:text-white">
+                                {teacher.nama}
+                            </h2>
+                            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                Periode: {activePeriod?.nama || "-"} ·{" "}
+                                <span
+                                    className={
+                                        evaluation.status === "submitted"
+                                            ? "font-semibold text-green-700 dark:text-green-500"
+                                            : "font-semibold text-amber-700 dark:text-amber-400"
+                                    }
+                                >
+                                    {evaluation.status === "submitted"
+                                        ? "Terkirim"
+                                        : "Draft"}
+                                </span>
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col justify-between gap-3 bg-[#111113] p-5 text-white dark:bg-zinc-50 dark:text-zinc-950 sm:col-span-5 sm:p-6">
+                            <div className="flex items-baseline justify-between">
+                                <span className="text-xs opacity-75">
+                                    Terjawab
+                                </span>
+                                <span className="num-clean text-xl font-extrabold">
+                                    {answeredCount} / {totalQuestions}
+                                </span>
+                            </div>
+                            <div>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20 dark:bg-zinc-950/15">
                                     <div
-                                        className={`mt-1.5 inline-flex rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                                            evaluation.status === "submitted"
-                                                ? "bg-emerald-100 text-emerald-700"
-                                                : "bg-amber-100 text-amber-700"
-                                        }`}
-                                    >
-                                        {evaluation.status === "submitted"
-                                            ? "Terkirim"
-                                            : "Draft"}
-                                    </div>
+                                        className="h-full rounded-full bg-green-500 transition-all duration-300 dark:bg-green-600"
+                                        style={{ width: `${answerProgress}%` }}
+                                    />
                                 </div>
+                                <p className="num-clean mt-1.5 text-[11.5px] opacity-75">
+                                    {answerProgress}% pertanyaan telah diisi
+                                </p>
                             </div>
                         </div>
                     </div>
 
-                    <EvaluationScaleLegend />
+                    <EvaluationScaleLegend compact />
 
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div className="p-6 sm:p-8">
-                            <EvaluationQuestionList
-                                questions={questions}
-                                answers={answerMap}
-                                errors={errors}
-                                readOnly={isReadOnly}
-                                onChange={updateAnswer}
-                            />
-                        </div>
-                    </div>
+                    <EvaluationQuestionList
+                        questions={questions}
+                        answers={answerMap}
+                        errors={errors}
+                        readOnly={isReadOnly}
+                        onChange={updateAnswer}
+                    />
 
                     <EvaluationFormActions
                         processing={processing}
                         readOnly={isReadOnly}
-                        onSaveDraft={(e) => saveDraft(e)}
-                        onSubmit={(e) => submitEvaluation(e)}
+                        answeredCount={answeredCount}
+                        totalQuestions={totalQuestions}
+                        onSaveDraft={saveDraft}
+                        onSubmit={submitEvaluation}
                     />
 
                     {isReadOnly && (
-                        <div className="rounded-2xl bg-amber-50/80 backdrop-blur-sm p-6 text-center ring-1 ring-amber-200">
-                            <p className="text-sm font-medium text-amber-800">
+                        <div className="rounded-xl border border-zinc-200 bg-white p-6 text-center dark:border-zinc-800 dark:bg-[#121215]">
+                            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                 Evaluasi ini sudah dikirim atau periode evaluasi
-                                telah berakhir. Anda tidak dapat mengubah
-                                jawaban lagi.
+                                sedang terkunci, sehingga jawaban hanya dapat
+                                dilihat (baca saja).
                             </p>
                             <Link
                                 href={route("student.dashboard")}
-                                className="mt-4 inline-block text-sm font-bold text-amber-900 underline hover:text-amber-950"
+                                className="mt-3 inline-block text-sm font-semibold text-green-700 underline underline-offset-4 dark:text-green-500"
                             >
-                                Kembali ke Dashboard
+                                Kembali ke Daftar Guru
                             </Link>
                         </div>
                     )}
