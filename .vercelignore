@@ -10,6 +10,7 @@
 /config/
 /routes/
 /hash.php
+/pnpm-lock.yaml
 /.env
 /.env.*
 /.git/
