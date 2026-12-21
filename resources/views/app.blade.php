@@ -6,6 +6,16 @@
 
         <title inertia>{{ config('app.name', 'Evaluasi Pembelajaran MAKN Ende') }}</title>
 
+        <!-- App Icons & Web Manifest -->
+        <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+        <link rel="manifest" href="/site.webmanifest">
+        <meta name="theme-color" content="#15803d" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+        <meta name="apple-mobile-web-app-title" content="Evaluasi MAKN">
+
         <!-- Zero-Flash Theme Init -->
         <script>
             (function () {

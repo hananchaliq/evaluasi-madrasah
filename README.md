@@ -6,6 +6,17 @@ Dirancang dengan tiga ruang kerja terpisah (**Administrator**, **Guru/Asatidz**,
 
 ---
 
+## Pratinjau Visual Online (Demo Client)
+
+Ingin melihat tampilan dan alur interaksi langsung tanpa instalasi lokal? Buka tautan pratinjau visual berikut (di-host melalui Vercel dari branch [`vercel-preview`](https://github.com/hananchaliq/evaluasi-madrasah/tree/vercel-preview)):
+
+- **Live Demo URL:** **https://evaluasi-madrasah-preview.vercel.app**
+- **Akun Login Demo:** `admin@maknende.sch.id` / `guru@maknende.sch.id` / `siswa@maknende.sch.id` *(kata sandi: `password123`, atau gunakan tombol **Akun Pratinjau Cepat 1-Klik** di pojok kanan bawah halaman login)*
+
+> **Catatan:** Versi online di Vercel khusus untuk **pratinjau visual dan simulasi login** (aksi simpan/ubah/hapus data master dan ekspor file dinonaktifkan). Untuk operasional lengkap dengan database MySQL, ikuti panduan instalasi penuh di bawah ini dari branch **`main`**.
+
+---
+
 ## Ringkasan Fitur Utama
 
 - **Halaman Awal Promosi Interaktif**: Visual parallax halus, simulasi kuesioner Likert 1–5 live, switcher analitik, pratinjau 3 portal, FAQ, serta **Light & Dark Mode** (tanpa pendaftaran akun publik demi validitas responden).
