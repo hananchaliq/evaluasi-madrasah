@@ -3,8 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-display: "Schibsted Grotesk", "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Bricolage Grotesque", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-editorial: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Base typography & smooth theme transitions */
@@ -32,11 +34,26 @@ html.dark body {
 
 .font-display {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
+}
+
+.font-editorial {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 50, "WONK" 0;
+}
+
+.font-mono-label {
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .num-clean {
     font-family: var(--font-display);
-    font-variant-numeric: lining-nums;
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Lightweight GPU-only Motion UI (subtle, snappy, reduced-motion safe) */
