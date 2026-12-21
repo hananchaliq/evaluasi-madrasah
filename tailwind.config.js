@@ -13,7 +13,10 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['DM Sans', ...defaultTheme.fontFamily.sans],
+                display: ['Bricolage Grotesque', 'DM Sans', ...defaultTheme.fontFamily.sans],
+                editorial: ['Fraunces', ...defaultTheme.fontFamily.serif],
+                mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
             },
         },
     },

@@ -297,16 +297,16 @@ export default function Welcome({ auth }) {
                             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
                                 {/* Left 5 Cols: Editorial Value Proposition */}
                                 <div className="motion-enter lg:col-span-5">
-                                    <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                                    <div className="font-mono-label inline-flex items-center gap-2.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                                         <span className="h-4 w-[2.5px] rounded-full bg-green-700 dark:bg-green-500" />
                                         <span>
                                             Madrasah Aliyah Kejuruan Negeri Ende
                                         </span>
                                     </div>
 
-                                    <h1 className="font-display mt-5 text-[34px] font-extrabold leading-[1.08] tracking-[-0.035em] text-zinc-950 dark:text-white sm:text-[46px]">
+                                    <h1 className="font-display mt-5 text-[34px] font-extrabold leading-[1.08] tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-[46px]">
                                         Evaluasi Mutu Pembelajaran yang{" "}
-                                        <span className="text-green-700 dark:text-green-500">
+                                        <span className="font-editorial font-semibold tracking-[-0.015em] text-green-700 dark:text-green-500">
                                             Objektif &amp; Terukur.
                                         </span>
                                     </h1>
@@ -418,12 +418,15 @@ export default function Welcome({ auth }) {
                     >
                         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
                             <Reveal className="mb-10 max-w-2xl">
-                                <p className="text-xs font-semibold text-green-700 dark:text-green-500">
+                                <p className="font-mono-label text-[11px] font-semibold text-green-700 dark:text-green-500">
                                     Keunggulan Utama Platform
                                 </p>
                                 <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-4xl">
-                                    Dirancang untuk Kejelasan Data dan Kemudahan
-                                    Penggunaan.
+                                    Dirancang untuk{" "}
+                                    <span className="font-editorial font-semibold tracking-[-0.015em] text-green-700 dark:text-green-500">
+                                        Kejelasan Data
+                                    </span>{" "}
+                                    dan Kemudahan Penggunaan.
                                 </h2>
                                 <p className="mt-3 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                                     Klik setiap modul di bawah untuk mencoba
@@ -457,12 +460,14 @@ export default function Welcome({ auth }) {
                         <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8">
                             <Reveal className="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-8 md:flex-row md:items-end">
                                 <div className="max-w-xl">
-                                    <p className="text-xs font-semibold text-green-400">
+                                    <p className="font-mono-label text-[11px] font-semibold text-green-400">
                                         Alur Evaluasi Terstruktur
                                     </p>
                                     <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
-                                        Empat Langkah dari Persiapan Hingga
-                                        Laporan Siap Cetak.
+                                        Empat Langkah dari Persiapan Hingga{" "}
+                                        <span className="font-editorial font-semibold tracking-[-0.015em] text-green-400">
+                                            Laporan Siap Cetak.
+                                        </span>
                                     </h2>
                                 </div>
                                 <p className="max-w-sm text-sm leading-relaxed text-zinc-400">
@@ -481,7 +486,7 @@ export default function Welcome({ auth }) {
                                     >
                                         <div>
                                             <div className="flex items-center justify-between">
-                                                <span className="num-clean text-2xl font-extrabold text-green-400">
+                                                <span className="font-mono text-2xl font-semibold tracking-tight text-green-400">
                                                     {item.step}
                                                 </span>
                                                 <span className="h-[2px] w-8 bg-zinc-800" />
@@ -506,12 +511,14 @@ export default function Welcome({ auth }) {
                     >
                         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
                             <Reveal className="mb-12 max-w-2xl">
-                                <p className="text-xs font-semibold text-green-700 dark:text-green-500">
+                                <p className="font-mono-label text-[11px] font-semibold text-green-700 dark:text-green-500">
                                     Satu Sistem, Tiga Ruang Kerja Fokus
                                 </p>
                                 <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-4xl">
-                                    Antarmuka Disesuaikan dengan Kebutuhan Tiap
-                                    Peran.
+                                    Antarmuka Disesuaikan dengan{" "}
+                                    <span className="font-editorial font-semibold tracking-[-0.015em] text-green-700 dark:text-green-500">
+                                        Kebutuhan Tiap Peran.
+                                    </span>
                                 </h2>
                             </Reveal>
 
@@ -593,12 +600,15 @@ export default function Welcome({ auth }) {
                     >
                         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
                             <Reveal className="mb-10 max-w-2xl">
-                                <p className="text-xs font-semibold text-green-700 dark:text-green-500">
+                                <p className="font-mono-label text-[11px] font-semibold text-green-700 dark:text-green-500">
                                     Keunggulan Teknis &amp; Keamanan
                                 </p>
                                 <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-4xl">
-                                    Dibangun Siap Produksi untuk Operasional
-                                    Madrasah.
+                                    Dibangun{" "}
+                                    <span className="font-editorial font-semibold tracking-[-0.015em] text-green-700 dark:text-green-500">
+                                        Siap Produksi
+                                    </span>{" "}
+                                    untuk Operasional Madrasah.
                                 </h2>
                             </Reveal>
 
@@ -632,11 +642,14 @@ export default function Welcome({ auth }) {
                     >
                         <div className="mx-auto max-w-[900px] px-5 sm:px-8">
                             <Reveal className="mb-10 text-center">
-                                <p className="text-xs font-semibold text-green-700 dark:text-green-500">
+                                <p className="font-mono-label text-[11px] font-semibold text-green-700 dark:text-green-500">
                                     Pertanyaan Umum
                                 </p>
                                 <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-4xl">
-                                    Hal yang Sering Ditanyakan
+                                    Hal yang{" "}
+                                    <span className="font-editorial font-semibold tracking-[-0.015em] text-green-700 dark:text-green-500">
+                                        Sering Ditanyakan
+                                    </span>
                                 </h2>
                             </Reveal>
 
@@ -683,11 +696,14 @@ export default function Welcome({ auth }) {
                         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
                             <Reveal className="flex flex-col items-start justify-between gap-8 rounded-2xl bg-[#111113] p-8 text-white dark:border dark:border-zinc-800 dark:bg-[#141418] sm:p-12 lg:flex-row lg:items-center">
                                 <div className="max-w-xl">
-                                    <p className="text-xs font-semibold text-green-400">
+                                    <p className="font-mono-label text-[11px] font-semibold text-green-400">
                                         Penjaminan Mutu Akademik MAKN Ende
                                     </p>
                                     <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
-                                        Siap Mengakses Portal Evaluasi
+                                        Siap Mengakses{" "}
+                                        <span className="font-editorial font-semibold tracking-[-0.015em] text-green-400">
+                                            Portal Evaluasi
+                                        </span>{" "}
                                         Pembelajaran?
                                     </h2>
                                     <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
